@@ -1,3 +1,20 @@
+# ThermoGuard-XAI Color Tokens (overrides Linear palette below)
+
+| Token | Hex | Use |
+|---|---|---|
+| --canvas | #0B1C26 | page background |
+| --surface | #102B3A | panels / cards |
+| --surface-2 | #14394D | elevated / hover |
+| --border | #24506A | 1px hairline |
+| --text | #F5EEDD | Merino, main text |
+| --text-muted | #A9BDC8 | secondary text |
+| --accent | #84B3CE | Rock Blue: links, focus rings, highlights |
+| --accent-deep | #16587B | Venice Blue: primary button fill, selected state |
+
+Tier colors: Normal #84B3CE, Caution #E6C873, Extreme Caution #EE9B47, Danger #EE7050, Extreme Danger #F2566A.
+
+---
+
 ---
 version: alpha
 name: Linear-design-analysis
