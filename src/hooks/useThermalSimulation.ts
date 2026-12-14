@@ -5,7 +5,7 @@
  * - Continuous risk score
  * - 5-tier risk classification
  * - TreeSHAP contributions (dynamically recalculated from baseline)
- * - Aleatoric/Epistemic/Predictive uncertainty bounds
+
  * - Anomaly score and intensity estimation
  * 
  * Supports two modes:

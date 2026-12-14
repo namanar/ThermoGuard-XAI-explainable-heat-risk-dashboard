@@ -30,8 +30,6 @@ export interface PhysicsOutput {
   Stagnation_Idx: number;
   /** Loo Wind Reversal (flags > 35°C convective heating) */
   Loo_Reversal: number;
-  /** 5-Tier Risk Classification (1=Normal, 5=Extreme Danger) */
-  riskTier: 1 | 2 | 3 | 4 | 5;
 }
 
 /**
@@ -131,6 +129,5 @@ export function computeThermalPhysics(
     Steadman_AT,
     Stagnation_Idx,
     Loo_Reversal,
-    riskTier: 1,
   };
 }

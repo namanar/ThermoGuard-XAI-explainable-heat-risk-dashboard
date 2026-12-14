@@ -17,7 +17,6 @@ function App() {
   
   const { 
     inputs, 
-    physics, 
     updateInputs, 
     selectCityEvent,
     cities,
@@ -71,10 +70,9 @@ function App() {
           <div className="space-y-4">
             <KPIPanel 
               score={simulationData.score} 
-              riskTier={physics.riskTier}
-              mode={mode}
               riskTierLabel={riskTierLabel}
               riskTierAbsolute={riskTierAbsolute}
+              atTier={simulationData.atTier}
               policyDirective={policyDirective}
             />
             {mode === 'event' && selectedEvent && (

@@ -15,7 +15,7 @@
  * - Industrial Scientific Telemetry aesthetic
  */
 
-import { type ThermalSimulationOutput, getRiskColor, getRiskLabel, parseTierName } from '../../hooks/useThermalSimulation';
+import { type ThermalSimulationOutput, getRiskColor, parseTierName } from '../../hooks/useThermalSimulation';
 import gridPredictorRaw from '../../data/grid_predictor.json';
 import { validateGridPredictor } from '../../engine/dataLoader';
 import type { GridPredictor } from '../../types/gridPredictor';
@@ -81,17 +81,11 @@ const POLICY_DIRECTIVES: Record<1 | 2 | 3 | 4 | 5, { emoji: string; actions: str
 };
 
 export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps) {
-  const { physics, mode, riskTierLabel, policyDirective, score } = simulationData;
-  const { riskTier } = physics;
+  const { riskTierLabel, policyDirective, score } = simulationData;
   
-  // Determine display tier and label
-  const displayTier = mode === 'event' && riskTierLabel 
-    ? parseTierName(riskTierLabel) 
-    : riskTier;
-  
-  const tierLabel = mode === 'event' && riskTierLabel 
-    ? riskTierLabel 
-    : getRiskLabel(riskTier);
+  // Always derive tier from riskTierLabel (hook sets it in both modes)
+  const tierLabel = riskTierLabel ?? 'Normal';
+  const displayTier = parseTierName(tierLabel);
   
   const tierColor = getRiskColor(displayTier);
   
@@ -102,7 +96,7 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
   const gridPolicy = grid.policy?.[tierLabel];
   if (gridPolicy) policyText = gridPolicy;
 
-  if (mode === 'event' && policyDirective) {
+  if (policyDirective) {
     policyText = policyDirective;
   }
   
