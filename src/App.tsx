@@ -5,7 +5,7 @@ import { LivePredictor } from './components/layout/LivePredictor';
 import { KPIPanel } from './components/layout/KPIPanel';
 import { ArtifactLoaderModal } from './components/layout/ArtifactLoaderModal';
 import { HowToReadNote } from './components/layout/HowToReadNote';
-import { TreeSHAPWaterfall, CouplingHeatmap, TemporalAnomalyTimeline, PolicySituationRoom, ModelCredibility, RiskCurveCounterfactual } from './components/viz';
+import { TreeSHAPWaterfall, CouplingHeatmap, TemporalAnomalyTimeline, PolicySituationRoom, ModelCredibility, RiskCurveCounterfactual, ModelFlowAnimation } from './components/viz';
 
 function App() {
   const [loaderOpen, setLoaderOpen] = useState(false);
@@ -58,7 +58,7 @@ function App() {
       <ArtifactLoaderModal open={loaderOpen} onClose={() => setLoaderOpen(false)} onLoad={simulationData.loadArtifacts} onReset={simulationData.resetToBundled} />
       
       <main className="container mx-auto px-6 py-8 space-y-6">
-        {/* Top Row: Live Predictor + KPI Panel */}
+        {/* Top Row: Live Predictor + KPI Panel + model flow animation */}
         <div className="grid grid-cols-2 gap-6">
           <LivePredictor
             T={inputs.T}
@@ -67,7 +67,7 @@ function App() {
             onInputsChange={(t, rh, v) => updateInputs({ T: t, RH: rh, v })}
             resetValues={resetValues}
           />
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             <KPIPanel 
               score={simulationData.score} 
               riskTierLabel={riskTierLabel}
@@ -89,6 +89,7 @@ function App() {
             <div className="text-[11px] text-ink-muted italic">
               Live lookup assumes yesterday and 3-day mean temperature equal today's, so it can differ slightly from the actual-day score.
             </div>
+            <ModelFlowAnimation simulationData={simulationData} />
           </div>
         </div>
         
