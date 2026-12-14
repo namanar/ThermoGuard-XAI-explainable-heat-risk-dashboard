@@ -113,6 +113,6 @@ Rules:
 
 ## 5. PROGRESS CHECKLIST (agents tick items here)
 - [x] Step 1 @ml-chief
-- [ ] Step 2 @ux-director (part A done; part B pending)
+- [x] Step 2 @ux-director
 - [ ] Step 3 @xai-viz
 - [ ] Step 4 @qa-sentinel
