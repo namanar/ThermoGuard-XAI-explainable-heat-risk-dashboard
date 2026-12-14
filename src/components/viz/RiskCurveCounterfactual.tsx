@@ -46,7 +46,7 @@ export function RiskCurveCounterfactual({ simulationData }: Props) {
         </h3>
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={curveData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+            <LineChart data={curveData} margin={{ top: 5, right: 20, left: 60, bottom: 25 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#24506A" />
               <XAxis dataKey="T" stroke="#A9BDC8" tick={{ fill: '#A9BDC8', fontSize: 11 }} label={{ value: 'Temperature (°C)', position: 'bottom', fill: '#F5EEDD', fontSize: 11 }} />
               <YAxis stroke="#A9BDC8" tick={{ fill: '#A9BDC8', fontSize: 11 }} label={{ value: 'Risk score', angle: -90, position: 'insideLeft', fill: '#F5EEDD', fontSize: 11 }} />

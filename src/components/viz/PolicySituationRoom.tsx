@@ -95,19 +95,15 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
   
   const tierColor = getRiskColor(displayTier);
   
-  // Policy text from grid_predictor.json policy{} (framework guidance)
+  // Policy text from grid_predictor.json policy{} (framework guidance) — shown as one sentence
   let directive = POLICY_DIRECTIVES[displayTier];
-  let actions: string[] = directive.actions;
+  let policyText: string = directive.actions.join(' ');
 
   const gridPolicy = grid.policy?.[tierLabel];
-  if (gridPolicy) {
-    const gridActions = gridPolicy.split(/[;,]/).map(s => s.trim()).filter(s => s.length > 0);
-    if (gridActions.length > 0) actions = gridActions;
-  }
+  if (gridPolicy) policyText = gridPolicy;
 
   if (mode === 'kaggle' && policyDirective) {
-    const kaggleActions = policyDirective.split(/[;,]/).map(s => s.trim()).filter(s => s.length > 0);
-    if (kaggleActions.length > 0) actions = kaggleActions;
+    policyText = policyDirective;
   }
   
   // Convert hex color to rgba for background overlay
@@ -143,36 +139,23 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
         </div>
       </div>
       
-      {/* Status Icon */}
+      {/* Policy directive as one sentence */}
       <div className="flex items-start gap-4 flex-1">
-        <div
-          className="flex-shrink-0 w-16 h-16 rounded-lg flex items-center justify-center text-[40px] transition-all duration-300"
-          style={{
-            backgroundColor: hexToRgba(tierColor, 0.2),
-            borderWidth: '1px',
-            borderStyle: 'solid',
-            borderColor: tierColor,
-          }}
-        >
-          {directive.emoji}
+          <div
+            className="flex-shrink-0 w-16 h-16 rounded-lg flex items-center justify-center text-[40px] transition-all duration-300"
+            style={{
+              backgroundColor: `rgba(${parseInt(tierColor.slice(1,3),16)}, ${parseInt(tierColor.slice(3,5),16)}, ${parseInt(tierColor.slice(5,7),16)}, 0.2)`,
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: tierColor,
+            }}
+          >
+            {directive.emoji}
+          </div>
+          <p className="text-[14px] leading-relaxed text-ink flex-1">
+            {policyText}
+          </p>
         </div>
-        
-        {/* Action List */}
-        <div className="flex-1 space-y-2 overflow-y-auto">
-          {actions.map((action, index) => (
-            <div
-              key={index}
-              className="flex items-start gap-2 text-[14px] leading-relaxed transition-all duration-300"
-            >
-              <div
-                className="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2"
-                style={{ backgroundColor: tierColor }}
-              ></div>
-              <span className="text-ink">{action}</span>
-            </div>
-          ))}
-        </div>
-      </div>
       
       {/* Footer timestamp */}
       <div className="mt-4 pt-3 border-t border-border text-[11px] text-ink-muted">
