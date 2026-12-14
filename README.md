@@ -149,10 +149,10 @@ The rules the agents worked under are in [AGENTS.md](AGENTS.md); the step log is
 
 | Member | GitHub |
 |---|---|
-| Naman | [REPLACE_ME](https://github.com/REPLACE_ME) |
-| Sameer | [REPLACE_ME](https://github.com/REPLACE_ME) |
-| Trisha | [REPLACE_ME](https://github.com/REPLACE_ME) |
-| Pavitra | [REPLACE_ME](https://github.com/REPLACE_ME) |
+| Naman | [@namanar](https://github.com/namanar) |
+| Sameer | [@siko-67](https://github.com/siko-67) |
+| Trisha | [@trishalala3507](https://github.com/trishalala3507) |
+| Pavitra | [@Pavitrashrivastava](https://github.com/Pavitrashrivastava) |
 
 **AI Sansad:** passed the technical round and finished in the top 5 of the MUN final round.
 
