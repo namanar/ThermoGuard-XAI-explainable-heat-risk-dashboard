@@ -7,7 +7,7 @@
  * Legend uses the model's tier names.
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { heatmap } from '../../engine/gridPredictor';
 import gridPredictorRaw from '../../data/grid_predictor.json';
 import { validateGridPredictor } from '../../engine/dataLoader';
@@ -18,11 +18,12 @@ const _v = validateGridPredictor(gridPredictorRaw);
 const grid = (_v.data ?? gridPredictorRaw) as unknown as GridPredictor;
 
 interface CouplingHeatmapProps {
-  simulationData: { inputs: { RH: number } };
+  simulationData: { inputs: { T: number; RH: number; v: number } };
 }
 
 export function CouplingHeatmap({ simulationData }: CouplingHeatmapProps) {
   const [rh, setRh] = useState(simulationData.inputs.RH);
+  useEffect(() => { setRh(simulationData.inputs.RH); }, [simulationData.inputs.RH]);
   const Tarr = grid.axes.Temp_C;
   const Warr = grid.axes.Wind_m_s;
   const RHarr = grid.axes.Humidity_pct;
@@ -81,7 +82,22 @@ export function CouplingHeatmap({ simulationData }: CouplingHeatmapProps) {
         </div>
       </div>
 
-      <div className="relative flex-1 min-h-0">
+      <div className="relative flex-1 min-h-0 ml-8 mb-6">
+        {/* Left axis: wind labels */}
+        <div className="absolute -left-8 top-0 bottom-0 flex flex-col justify-between text-[9px] text-ink-muted font-mono">
+          {Warr.filter((_,i) => i % 4 === 0).map((w) => (
+            <span key={w}>{w.toFixed(0)}</span>
+          ))}
+        </div>
+        {/* Bottom axis: temp labels */}
+        <div className="absolute left-0 right-0 -bottom-5 flex justify-between text-[9px] text-ink-muted font-mono">
+          {Tarr.filter((_,i) => i % 5 === 0).map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
+        {/* Axis titles */}
+        <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 text-[10px] text-ink-muted">Temperature (°C)</div>
+        <div className="absolute -left-12 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] text-ink-muted whitespace-nowrap">Wind (m/s)</div>
         <div
           className="grid h-full w-full"
           style={{ gridTemplateColumns: `repeat(${Tarr.length}, 1fr)`, gridTemplateRows: `repeat(${Warr.length}, 1fr)` }}
@@ -94,7 +110,7 @@ export function CouplingHeatmap({ simulationData }: CouplingHeatmapProps) {
                 <div
                   key={`${vi}-${ti}`}
                   className="border border-border/30"
-                  style={{ backgroundColor: getRiskColor(tier as 1|2|3|4|5), opacity: 0.85 }}
+                  style={{ backgroundColor: getRiskColor(Math.min(5, Math.max(1, tier + 1)) as 1|2|3|4|5), opacity: 0.85 }}
                   title={`T=${t} v=${vw} score=${score.toFixed(1)}`}
                 />
               );
@@ -115,6 +131,20 @@ export function CouplingHeatmap({ simulationData }: CouplingHeatmapProps) {
         >
           <span className="absolute right-1 -top-4 text-[10px] text-risk-3 whitespace-nowrap">v=1.0 m/s Stagnation</span>
         </div>
+        {/* Current live point marker */}
+        {(() => {
+          const T = simulationData.inputs.T;
+          const v = simulationData.inputs.v;
+          const xPct = ((T - (Tarr[0] as number)) / ((Tarr[Tarr.length-1] as number) - (Tarr[0] as number))) * 100;
+          const yPct = ((v - (Warr[0] as number)) / ((Warr[Warr.length-1] as number) - (Warr[0] as number))) * 100;
+          return (
+            <div
+              className="absolute w-3 h-3 rounded-full bg-ink border-2 border-canvas pointer-events-none z-10"
+              style={{ left: `calc(${xPct}% - 6px)`, top: `calc(${yPct}% - 6px)` }}
+              title={`T=${T} v=${v}`}
+            />
+          );
+        })()}
       </div>
 
       {/* Legend */}

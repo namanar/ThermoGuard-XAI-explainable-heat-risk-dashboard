@@ -31,12 +31,18 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
   const [localT, setLocalT] = useState(T);
   const [localRH, setLocalRH] = useState(RH);
   const [localV, setLocalV] = useState(v);
+  const [strT, setStrT] = useState(String(T));
+  const [strRH, setStrRH] = useState(String(RH));
+  const [strV, setStrV] = useState(String(v));
 
   // Sync when parent changes (selected city/event)
   useEffect(() => {
     setLocalT(T);
     setLocalRH(RH);
     setLocalV(v);
+    setStrT(String(T));
+    setStrRH(String(RH));
+    setStrV(String(v));
   }, [T, RH, v]);
 
   // (Reset is triggered by the button; sync on parent change handles city/event switches)
@@ -83,8 +89,12 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
           <input type="range" min={20} max={50} step={1} value={localT}
             onChange={(e) => handleT(parseFloat(e.target.value))}
             className="flex-1 h-2 bg-surface-2 rounded appearance-none cursor-pointer slider-thumb" />
-          <input type="number" min={20} max={50} step={1} value={localT}
-            onChange={(e) => handleT(parseFloat(e.target.value) || localT)}
+          <input type="number" min={20} max={50} step={1} value={strT}
+            onChange={(e) => {
+              setStrT(e.target.value);
+              const n = parseFloat(e.target.value);
+              if (!isNaN(n)) handleT(n);
+            }}
             className="w-20 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
         </div>
       </div>
@@ -101,8 +111,12 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
           <input type="range" min={5} max={100} step={5} value={localRH}
             onChange={(e) => handleRH(parseFloat(e.target.value))}
             className="flex-1 h-2 bg-surface-2 rounded appearance-none cursor-pointer slider-thumb" />
-          <input type="number" min={5} max={100} step={5} value={localRH}
-            onChange={(e) => handleRH(parseFloat(e.target.value) || localRH)}
+          <input type="number" min={5} max={100} step={5} value={strRH}
+            onChange={(e) => {
+              setStrRH(e.target.value);
+              const n = parseFloat(e.target.value);
+              if (!isNaN(n)) handleRH(n);
+            }}
             className="w-20 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
         </div>
       </div>
@@ -119,8 +133,12 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
           <input type="range" min={0} max={10} step={0.5} value={localV}
             onChange={(e) => handleV(parseFloat(e.target.value))}
             className="flex-1 h-2 bg-surface-2 rounded appearance-none cursor-pointer slider-thumb" />
-          <input type="number" min={0} max={10} step={0.5} value={localV}
-            onChange={(e) => handleV(parseFloat(e.target.value) || localV)}
+          <input type="number" min={0} max={10} step={0.5} value={strV}
+            onChange={(e) => {
+              setStrV(e.target.value);
+              const n = parseFloat(e.target.value);
+              if (!isNaN(n)) handleV(n);
+            }}
             className="w-20 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
         </div>
       </div>
@@ -132,6 +150,9 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
             setLocalT(resetValues.T);
             setLocalRH(resetValues.RH);
             setLocalV(resetValues.v);
+            setStrT(String(resetValues.T));
+            setStrRH(String(resetValues.RH));
+            setStrV(String(resetValues.v));
             onInputsChange(resetValues.T, resetValues.RH, resetValues.v);
           }}
           className="px-3 py-1.5 bg-accent-deep text-ink rounded-md text-[13px] font-medium hover:opacity-90 transition-opacity"

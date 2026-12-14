@@ -1,7 +1,7 @@
 /**
  * KPI Panel Component
  * 
- * Large continuous WBGT score display + risk classification badge.
+ * Large continuous risk score display + risk classification badge.
  * Supports both physics mode and kaggle mode with secondary AT-based tier.
  */
 
@@ -11,20 +11,20 @@ import { getRiskColor, getRiskLabel, parseTierName } from '../../hooks/useTherma
 interface KPIPanelProps {
   score: number;
   riskTier: 1 | 2 | 3 | 4 | 5;
-  mode?: 'physics' | 'kaggle';
+  mode?: 'event' | 'live';
   riskTierLabel?: string;
   riskTierAbsolute?: string;
   policyDirective?: string;
 }
 
-export function KPIPanel({ score, riskTier, mode = 'physics', riskTierLabel, riskTierAbsolute, policyDirective }: KPIPanelProps) {
+export function KPIPanel({ score, riskTier, mode = 'event', riskTierLabel, riskTierAbsolute, policyDirective }: KPIPanelProps) {
   // In kaggle mode, use the tier label from data; otherwise use default
-  const displayTier = mode === 'kaggle' && riskTierLabel 
+  const displayTier = mode === 'event' && riskTierLabel 
     ? parseTierName(riskTierLabel) 
     : riskTier;
   
   const riskColor = getRiskColor(displayTier);
-  const riskLabel = mode === 'kaggle' && riskTierLabel 
+  const riskLabel = mode === 'event' && riskTierLabel 
     ? riskTierLabel 
     : getRiskLabel(displayTier);
 
@@ -48,7 +48,7 @@ export function KPIPanel({ score, riskTier, mode = 'physics', riskTierLabel, ris
         </div>
         
         {/* Secondary AT-based tier (kaggle mode only) */}
-        {mode === 'kaggle' && riskTierAbsolute && riskTierAbsolute !== riskTierLabel && (
+        {mode === 'event' && riskTierAbsolute && riskTierAbsolute !== riskTierLabel && (
           <div className="text-[12px] text-ink-muted">
             Apparent-temperature tier (approx.): <span className="font-semibold">{riskTierAbsolute}</span>
           </div>
@@ -57,7 +57,7 @@ export function KPIPanel({ score, riskTier, mode = 'physics', riskTierLabel, ris
 
       {/* Policy Directive (kaggle mode) or Additional Context (physics mode) */}
       <div className="text-center space-y-1 pt-4 border-t border-hairline w-full">
-        {mode === 'kaggle' && policyDirective ? (
+        {mode === 'event' && policyDirective ? (
           <div className="text-[13px] text-ink-muted leading-relaxed px-2">
             {policyDirective}
           </div>

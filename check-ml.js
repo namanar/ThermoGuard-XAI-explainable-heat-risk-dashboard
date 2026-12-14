@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execSync } from 'child_process';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,7 +17,6 @@ function assert(cond, name, detail = '') {
   else { console.log('  FAIL', name, detail); fail++; }
 }
 
-// Load both files
 const kaggle = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/data/kaggle_artifact.json'), 'utf8'));
 const grid = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/data/grid_predictor.json'), 'utf8'));
 
@@ -45,12 +45,10 @@ for (const city of kaggle.cities_loaded) {
     const prediction = ev.shap_prediction;
     const contribs = ev.shap_contributions || {};
     const sum = Object.values(contribs).reduce((a, v) => a + v, 0);
-    if (Math.abs(baseline + sum - prediction) > 0.01) { allEventsOk = false; console.log('    additivity fail', city, ev.kind); }
+    if (Math.abs(baseline + sum - prediction) > 0.01) { allEventsOk = false; }
   }
 }
 assert(allEventsOk, 'all 8 cities x 2 events, kinds + additivity');
-
-// benchmark_event additivity
 const be = kaggle.benchmark_event;
 const beSum = Object.values(be.shap_contributions).reduce((a, v) => a + v, 0);
 assert(Math.abs(be.shap_baseline + beSum - be.shap_prediction) <= 0.01, 'benchmark_event additivity');
@@ -72,29 +70,117 @@ assert(!grid.features.includes('Pressure_hPa'), 'no Pressure_hPa');
 assert(kaggle.config.features.length === 9, 'kaggle 9 features');
 assert(!kaggle.config.features.includes('Pressure_hPa'), 'kaggle no Pressure_hPa');
 
-// 5. Trilinear interpolation sanity: at a grid point should equal stored value
-console.log('6. Trilinear interpolation at grid point (manual check):');
-// Pick T=30, RH=50, v=2.0 (should be exact grid points if they exist)
-const Ti = grid.axes.Temp_C.indexOf(30);
-const Ri = grid.axes.Humidity_pct.indexOf(50);
-const Wi = grid.axes.Wind_m_s.indexOf(2.0);
-console.log(`  indices T=${Ti} RH=${Ri} W=${Wi}`);
-if (Ti >= 0 && Ri >= 0 && Wi >= 0) {
-  const idx = (Ti * nRH + Ri) * nW + Wi;
-  console.log(`  stored score[${idx}] = ${grid.score[idx]}`);
-}
-
-// 6. Monotonic check sanity
-console.log('7. Monotonic sweep all_pass:');
+// 5. Monotonic
+console.log('6. Monotonic sweep:');
 assert(kaggle.monotonic_sweep.all_pass === true, 'all_pass true');
 assert(kaggle.monotonic_sweep.combos.length === 12, '12 combos');
 
-// 7. per_fold_metrics
-console.log('8. per_fold_metrics:');
+// 6. per_fold_metrics
+console.log('7. per_fold_metrics:');
 assert(Array.isArray(kaggle.per_fold_metrics) && kaggle.per_fold_metrics.length === 5, '5 folds');
 
-// 8. Thermal physics formula check (node can't import TS easily, skip; rely on tsc)
-console.log('\n9. Type check will be done via npx tsc --noEmit');
+// ---- NEW CHECKS ----
+
+// Helper: trilinear interpolation (replicates gridPredictor.predict)
+function findIndex(arr, val) {
+  if (arr.length < 2) return { i: 0, t: 0 };
+  if (val <= arr[0]) return { i: 0, t: 0 };
+  if (val >= arr[arr.length - 1]) return { i: arr.length - 2, t: 1 };
+  let i = 0;
+  for (let k = 0; k < arr.length - 1; k++) {
+    if (arr[k] <= val && val <= arr[k + 1]) { i = k; break; }
+  }
+  const lo = arr[i], hi = arr[i + 1];
+  const t = (hi - lo) > 0 ? (val - lo) / (hi - lo) : 0;
+  return { i, t };
+}
+function trilinearIndex(iT, iRH, iW, nRH, nW) { return (iT * nRH + iRH) * nW + iW; }
+function predictScore(T, RH, v) {
+  const Tarr = grid.axes.Temp_C, RHarr = grid.axes.Humidity_pct, Warr = grid.axes.Wind_m_s;
+  const nT = Tarr.length, nRH = RHarr.length, nW = Warr.length;
+  const Tcl = Math.max(Tarr[0], Math.min(Tarr[nT-1], T));
+  const RHcl = Math.max(RHarr[0], Math.min(RHarr[nRH-1], RH));
+  const vcl = Math.max(Warr[0], Math.min(Warr[nW-1], v));
+  const { i: iT, t: tT } = findIndex(Tarr, Tcl);
+  const { i: iRH, t: tRH } = findIndex(RHarr, RHcl);
+  const { i: iW, t: tW } = findIndex(Warr, vcl);
+  const iT1 = Math.min(iT+1, nT-1), iRH1 = Math.min(iRH+1, nRH-1), iW1 = Math.min(iW+1, nW-1);
+  function interp(arr) {
+    const at = (a,b,c) => arr[trilinearIndex(a,b,c,nRH,nW)];
+    const c000=at(iT,iRH,iW), c100=at(iT1,iRH,iW), c010=at(iT,iRH1,iW), c110=at(iT1,iRH1,iW);
+    const c001=at(iT,iRH,iW1), c101=at(iT1,iRH,iW1), c011=at(iT,iRH1,iW1), c111=at(iT1,iRH1,iW1);
+    const c00=c000*(1-tT)+c100*tT, c01=c001*(1-tT)+c101*tT;
+    const c10=c010*(1-tT)+c110*tT, c11=c011*(1-tT)+c111*tT;
+    const c0=c00*(1-tRH)+c10*tRH, c1=c01*(1-tRH)+c11*tRH;
+    return c0*(1-tW)+c1*tW;
+  }
+  return interp(grid.score);
+}
+function cellTier(score) {
+  const thr = grid.tier_thresholds_score_relative;
+  let idx = 0;
+  for (let k = 0; k < thr.length; k++) if (score >= thr[k]) idx = k + 1;
+  if (idx > 4) idx = 4;
+  return idx; // 0..4
+}
+function tierName(idx) { return grid.tier_names[idx] || ''; }
+
+console.log('8. Heatmap tier colors (lowest/highest cells):');
+const lowScore = predictScore(grid.axes.Temp_C[0], grid.axes.Humidity_pct[0], grid.axes.Wind_m_s[grid.axes.Wind_m_s.length-1]);
+const highScore = predictScore(grid.axes.Temp_C[grid.axes.Temp_C.length-1], grid.axes.Humidity_pct[grid.axes.Humidity_pct.length-1], grid.axes.Wind_m_s[0]);
+const lowTier = cellTier(lowScore);
+const highTier = cellTier(highScore);
+assert(lowTier === 0, `lowest cell tier 0 (Normal), got ${lowTier} (score ${lowScore.toFixed(2)})`);
+assert(highTier === 4, `highest cell tier 4 (Extreme Danger), got ${highTier} (score ${highScore.toFixed(2)})`);
+
+console.log('9. 20 random inputs: badge tier == predict().tier:');
+const tierNames = grid.tier_names;
+function parseTierName(name) {
+  if (!name) return 1;
+  const n = name.toLowerCase();
+  if (n.includes('normal')) return 1;
+  if (n.includes('caution') && !n.includes('extreme')) return 2;
+  if (n.includes('extreme caution')) return 3;
+  if (n.includes('danger') && !n.includes('extreme')) return 4;
+  if (n.includes('extreme danger')) return 5;
+  return 1;
+}
+let randomOk = true;
+for (let i = 0; i < 20; i++) {
+  const T = 20 + Math.random() * 30;
+  const RH = 5 + Math.random() * 95;
+  const v = Math.random() * 10;
+  const sc = predictScore(T, RH, v);
+  const ti = cellTier(sc);
+  const name = tierNames[ti];
+  if (parseTierName(name) !== ti + 1) { randomOk = false; console.log('   mismatch', T, RH, v, name, ti); }
+}
+assert(randomOk, '20 random inputs badge tier == predict().tier');
+
+console.log('10. Wind = 0 accepted:');
+let wind0Ok = true;
+try {
+  const s = predictScore(30, 50, 0);
+  if (!Number.isFinite(s)) wind0Ok = false;
+} catch (e) { wind0Ok = false; }
+assert(wind0Ok, 'wind=0 does not crash and returns finite score');
+
+console.log('11. Grep src for forbidden strings:');
+const forbidden = ['WBGT', 'Córdoba', 'Math.random', 'epistemic', 'aleatoric'];
+let grepOk = true;
+for (const term of forbidden) {
+  try {
+    const out = execSync(`grep -rn "${term}" src/`, { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] });
+    if (out.trim().length > 0) {
+      grepOk = false;
+      console.log(`   found "${term}":`);
+      console.log(out.split('\n').slice(0,5).map(l => '     ' + l).join('\n'));
+    }
+  } catch (e) {
+    // grep returns non-zero when no matches - that's good
+  }
+}
+assert(grepOk, 'no forbidden strings in src/');
 
 console.log(`\n=== RESULT: ${pass} passed, ${fail} failed ===`);
 process.exit(fail > 0 ? 1 : 0);

@@ -30,9 +30,13 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
   // Calculate final prediction
   const finalPrediction = baseline + Object.values(shap).reduce((sum, val) => sum + (val ?? 0), 0);
   
-  // Check SHAP additivity
-  const additivityError = Math.abs(finalPrediction - (simulationData.selectedEvent?.shap_prediction ?? finalPrediction));
+  // Additivity check: compare baseline+sum(shap) against the relevant prediction
+  const targetPrediction = simulationData.mode === 'event'
+    ? (simulationData.selectedEvent?.shap_prediction ?? finalPrediction)
+    : simulationData.score;
+  const additivityError = Math.abs(finalPrediction - targetPrediction);
   const additivityOK = additivityError < 0.01;
+  const isLive = simulationData.mode === 'live';
   
   // Format feature names for display
   const formatFeature = (feature: string): string => {
@@ -73,13 +77,20 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
         <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-ink mb-2">
           TreeSHAP Waterfall Chart
         </h3>
+        <div className="text-[11px] text-ink-muted mb-2">
+          {isLive ? 'live lookup (approx.)' : 'actual day event'}
+        </div>
         <div className="flex items-center gap-4 text-[13px] font-mono tabular-nums text-ink-muted">
           <span>Baseline E[f(X)] = {baseline.toFixed(2)}</span>
           <span>→</span>
           <span>Final f(x) = {finalPrediction.toFixed(3)}</span>
           <span className="text-ink-muted">(Risk score: {score.toFixed(2)})</span>
-          {additivityOK && (
-            <span className="text-risk-1 text-[11px]">✓ Additivity OK</span>
+          {additivityOK ? (
+            <span className="text-risk-1 text-[11px]">✓ Additivity OK (residual {additivityError.toFixed(4)})</span>
+          ) : (
+            <span className="text-ink-muted text-[11px]">
+              {isLive ? 'live lookup (approx.)' : 'actual day event'} · residual {additivityError.toFixed(4)}
+            </span>
           )}
         </div>
       </div>

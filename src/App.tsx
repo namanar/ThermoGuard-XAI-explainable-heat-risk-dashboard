@@ -77,7 +77,7 @@ function App() {
               riskTierAbsolute={riskTierAbsolute}
               policyDirective={policyDirective}
             />
-            {mode === 'kaggle' && selectedEvent && (
+            {mode === 'event' && selectedEvent && (
               <div className="bg-surface border border-border rounded-panel p-4">
                 <div className="text-[12px] text-ink-muted mb-1">Selected event (actual day)</div>
                 <div className="font-mono text-[20px] tabular-nums text-ink">

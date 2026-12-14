@@ -85,11 +85,11 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
   const { riskTier } = physics;
   
   // Determine display tier and label
-  const displayTier = mode === 'kaggle' && riskTierLabel 
+  const displayTier = mode === 'event' && riskTierLabel 
     ? parseTierName(riskTierLabel) 
     : riskTier;
   
-  const tierLabel = mode === 'kaggle' && riskTierLabel 
+  const tierLabel = mode === 'event' && riskTierLabel 
     ? riskTierLabel 
     : getRiskLabel(riskTier);
   
@@ -102,7 +102,7 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
   const gridPolicy = grid.policy?.[tierLabel];
   if (gridPolicy) policyText = gridPolicy;
 
-  if (mode === 'kaggle' && policyDirective) {
+  if (mode === 'event' && policyDirective) {
     policyText = policyDirective;
   }
   

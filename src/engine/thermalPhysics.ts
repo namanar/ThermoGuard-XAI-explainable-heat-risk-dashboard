@@ -6,7 +6,7 @@
  * - Steadman Apparent Temperature
  * - Stagnation Index (flags < 1.0 m/s trap)
  * - Loo Wind Reversal (flags > 35°C convective heating)
- * - WBGT Score with strict monotonic constraint dRisk/dT >= 0
+ * - Risk score via grid predictor (monotonic dRisk/dT >= 0)
  * 
  * All divisions are guarded to prevent NaN/Infinity.
  * Zero external dependencies.
@@ -30,8 +30,6 @@ export interface PhysicsOutput {
   Stagnation_Idx: number;
   /** Loo Wind Reversal (flags > 35°C convective heating) */
   Loo_Reversal: number;
-  /** WBGT Score (0-100+) */
-  WBGT: number;
   /** 5-Tier Risk Classification (1=Normal, 5=Extreme Danger) */
   riskTier: 1 | 2 | 3 | 4 | 5;
 }
@@ -107,55 +105,10 @@ export function computeLooReversal(T: number, v: number): number {
 }
 
 /**
- * Compute WBGT Score with strict monotonic constraint dRisk/dT >= 0
- * 
- * This is a simplified surrogate model based on the physics features.
- * In production, this would interpolate from a pre-trained XGBoost + LightGBM ensemble.
- * 
- * For now, we use a physics-informed heuristic that respects monotonicity.
- */
-export function computeWBGT(inputs: ThermalInputs, physics: Omit<PhysicsOutput, 'WBGT' | 'riskTier'>): number {
-  const { T, v } = inputs;
-  const { Vapor_Press_hPa, Steadman_AT, Stagnation_Idx, Loo_Reversal } = physics;
-  
-  // Base WBGT roughly approximates wet-bulb globe temperature
-  // WBGT ≈ 0.7 * T_wet + 0.2 * T_globe + 0.1 * T_air
-  // Simplified: use Steadman AT as proxy for wet-bulb contribution
-  
-  let wbgt = 0.7 * Steadman_AT + 0.2 * T + 0.1 * Vapor_Press_hPa;
-  
-  // Add stagnation penalty (low wind in high heat/humidity amplifies risk)
-  if (v < 1.0) {
-    wbgt += Stagnation_Idx * 0.05;
-  }
-  
-  // Add Loo reversal penalty (high wind at extreme temp causes convective heating)
-  if (T > 35) {
-    wbgt += Loo_Reversal * 0.02;
-  }
-  
-  // Ensure monotonic constraint: higher T, RH, or lower v → higher WBGT
-  // Clamp to reasonable range [0, 100+]
-  wbgt = Math.max(0, wbgt);
-  
-  return isFinite(wbgt) ? wbgt : 0;
-}
-
-/**
- * Classify WBGT into 5-tier risk system
- */
-export function classifyRiskTier(wbgt: number): 1 | 2 | 3 | 4 | 5 {
-  if (wbgt < 27) return 1; // Safe
-  if (wbgt < 32) return 2; // Caution
-  if (wbgt < 40) return 3; // Extreme Caution
-  if (wbgt < 54) return 4; // Danger
-  return 5; // Extreme Deadly
-}
-
-/**
- * Main physics engine: compute all thermal physics outputs
+ * Main physics engine: compute derived physics features only.
  *
- * Optional config reads stagnation gate/floor from kaggle_artifact.json config.
+ * Risk tier/score come from the grid predictor, not from these formulas.
+ * Kept for the derived physics cards (vapor pressure, Steadman AT, stagnation, loo).
  */
 export function computeThermalPhysics(
   inputs: ThermalInputs,
@@ -172,17 +125,12 @@ export function computeThermalPhysics(
   const Steadman_AT = computeSteadmanAT(T, Vapor_Press_hPa, v);
   const Stagnation_Idx = computeStagnationIndex(T, RH, v, gateLow, gateHigh, windFloor);
   const Loo_Reversal = computeLooReversal(T, v);
-  
-  // Compute WBGT and classify risk
-  const WBGT = computeWBGT(inputs, { Vapor_Press_hPa, Steadman_AT, Stagnation_Idx, Loo_Reversal });
-  const riskTier = classifyRiskTier(WBGT);
-  
+
   return {
     Vapor_Press_hPa,
     Steadman_AT,
     Stagnation_Idx,
     Loo_Reversal,
-    WBGT,
-    riskTier,
+    riskTier: 1,
   };
 }
