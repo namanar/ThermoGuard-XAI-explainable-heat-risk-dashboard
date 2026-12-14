@@ -1,183 +1,130 @@
 /**
  * CouplingHeatmap Component
- * 
- * 2D Non-Linear Coupling Contour Heatmap:
- * Ambient Temp T (26-45°C) vs Wind Speed v (0-8 m/s) at fixed RH
- * 
- * Critical Thresholds:
- * - Vertical dashed line at T = 35°C (Skin Temp Limit: High Wind = Convective Heating)
- * - Horizontal dashed line at v = 1.0 m/s (Stagnation Trap)
- * 
- * Visual Design:
- * - 5-tier WBGT risk palette color-coded grid
- * - Crosshair synchronization with slider position
- * - Industrial Scientific Telemetry aesthetic
+ *
+ * 2D Coupling: Temperature (20-50°C) vs Wind (0-10 m/s) at a selectable RH.
+ * Built from grid_predictor.json via the heatmap() helper.
+ * Dashed reference lines at v=1.0 m/s (stagnation trap) and T=35°C (skin temp limit).
+ * Legend uses the model's tier names.
  */
 
-import { useMemo } from 'react';
-import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer, Cell } from 'recharts';
-import { type ThermalSimulationOutput, getRiskColor } from '../../hooks/useThermalSimulation';
-import { computeThermalPhysics } from '../../engine/thermalPhysics';
+import { useState, useMemo } from 'react';
+import { heatmap } from '../../engine/gridPredictor';
+import gridPredictorRaw from '../../data/grid_predictor.json';
+import { validateGridPredictor } from '../../engine/dataLoader';
+import type { GridPredictor } from '../../types/gridPredictor';
+import { getRiskColor } from '../../hooks/useThermalSimulation';
+
+const _v = validateGridPredictor(gridPredictorRaw);
+const grid = (_v.data ?? gridPredictorRaw) as unknown as GridPredictor;
 
 interface CouplingHeatmapProps {
-  simulationData: ThermalSimulationOutput;
+  simulationData: { inputs: { RH: number } };
 }
 
 export function CouplingHeatmap({ simulationData }: CouplingHeatmapProps) {
-  const { inputs } = simulationData;
-  const { T, RH, v } = inputs;
-  
-  // Pre-compute WBGT grid: T (26-45°C) × v (0-8 m/s) at current RH
-  const gridData = useMemo(() => {
-    const T_min = 26;
-    const T_max = 45;
-    const T_steps = 20;
-    const v_min = 0.0;
-    const v_max = 8.0;
-    const v_steps = 17;
-    
-    const data: Array<{ T: number; v: number; WBGT: number; tier: 1 | 2 | 3 | 4 | 5 }> = [];
-    
-    for (let i = 0; i < T_steps; i++) {
-      const T_val = T_min + (i / (T_steps - 1)) * (T_max - T_min);
-      for (let j = 0; j < v_steps; j++) {
-        const v_val = v_min + (j / (v_steps - 1)) * (v_max - v_min);
-        const physics = computeThermalPhysics({ T: T_val, RH, v: v_val });
-        data.push({
-          T: T_val,
-          v: v_val,
-          WBGT: physics.WBGT,
-          tier: physics.riskTier,
-        });
-      }
+  const [rh, setRh] = useState(simulationData.inputs.RH);
+  const Tarr = grid.axes.Temp_C;
+  const Warr = grid.axes.Wind_m_s;
+  const RHarr = grid.axes.Humidity_pct;
+
+  // Snap rh to nearest grid RH
+  const snappedRh = useMemo(() => {
+    let best: number = RHarr[0] as number;
+    let bestD = Infinity;
+    for (const r of RHarr) {
+      if (Math.abs(r - rh) < bestD) { bestD = Math.abs(r - rh); best = r; }
     }
-    
-    return data;
-  }, [RH]);
-  
-  // Custom tooltip
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (!active || !payload || !payload.length) return null;
-    
-    const data = payload[0].payload;
-    
-    return (
-      <div className="bg-surface border border-border rounded-md px-3 py-2">
-        <p className="text-[13px] text-ink mb-1">
-          T = <span className="font-mono tabular-nums">{data.T.toFixed(1)}°C</span>
-        </p>
-        <p className="text-[13px] text-ink mb-1">
-          v = <span className="font-mono tabular-nums">{data.v.toFixed(1)} m/s</span>
-        </p>
-        <p className="text-[13px] text-ink">
-          WBGT = <span className="font-mono tabular-nums">{data.WBGT.toFixed(2)}</span>
-        </p>
-        <p className="text-[11px] text-ink-muted mt-1">
-          Risk Tier {data.tier}
-        </p>
-      </div>
-    );
+    return best;
+  }, [rh, RHarr]);
+
+  const matrix = useMemo(() => heatmap(grid, snappedRh), [snappedRh]);
+
+  // Tier for each cell
+  const cellTier = (score: number): number => {
+    const thr = grid.tier_thresholds_score_relative;
+    let idx = 0;
+    for (let k = 0; k < thr.length; k++) if (score >= (thr[k] as number)) idx = k + 1;
+    if (idx > 4) idx = 4;
+    return idx;
   };
-  
+
+  // Reference line positions (as % of grid)
+  const tIdx = Tarr.indexOf(35);
+  const tIndex35 = tIdx >= 0 ? tIdx : Math.round((35 - (Tarr[0] as number)) / ((Tarr[1] as number) - (Tarr[0] as number)));
+  const vIdx = Warr.indexOf(1.0);
+  const vIndex1 = vIdx >= 0 ? vIdx : Math.round((1.0 - (Warr[0] as number)) / ((Warr[1] as number) - (Warr[0] as number)));
+  const tPct = (tIndex35 / (Tarr.length - 1)) * 100;
+  const vPct = (vIndex1 / (Warr.length - 1)) * 100;
+
   return (
-    <div className="bg-surface border border-border rounded-lg p-6 h-[400px] flex flex-col">
-      <div className="mb-4">
-        <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-ink mb-2">
-          2D Non-Linear Coupling Heatmap
-        </h3>
-        <p className="text-[13px] text-ink-muted">
-          T (26-45°C) vs Wind Speed v (0-8 m/s) at <span className="font-mono tabular-nums">{RH}%</span> RH
-        </p>
-      </div>
-      
-      <ResponsiveContainer width="100%" height="100%">
-        <ScatterChart margin={{ top: 5, right: 30, left: 50, bottom: 25 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#24506A" />
-          <XAxis
-            type="number"
-            dataKey="T"
-            domain={[26, 45]}
-            stroke="#A9BDC8"
-            tick={{ fill: '#A9BDC8', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}
-            label={{ value: 'Ambient Temperature (°C)', position: 'bottom', fill: '#F5EEDD', fontSize: 13, offset: 10 }}
-          />
-          <YAxis
-            type="number"
-            dataKey="v"
-            domain={[0, 8]}
-            stroke="#A9BDC8"
-            tick={{ fill: '#A9BDC8', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}
-            label={{ value: 'Wind Speed (m/s)', angle: -90, position: 'insideLeft', fill: '#F5EEDD', fontSize: 13 }}
-          />
-          <Tooltip content={<CustomTooltip />} cursor={{ strokeDasharray: '3 3' }} />
-          
-          {/* Critical threshold: Skin Temp Limit at T = 35°C */}
-          <ReferenceLine
-            x={35}
-            stroke="#E6C873"
-            strokeDasharray="5 5"
-            strokeWidth={2}
-            label={{ value: 'T=35°C Skin Limit', position: 'top', fill: '#E6C873', fontSize: 11 }}
-          />
-          
-          {/* Critical threshold: Stagnation Trap at v = 1.0 m/s */}
-          <ReferenceLine
-            y={1.0}
-            stroke="#EE9B47"
-            strokeDasharray="5 5"
-            strokeWidth={2}
-            label={{ value: 'v=1.0 m/s Stagnation', position: 'right', fill: '#EE9B47', fontSize: 11 }}
-          />
-          
-          {/* Current slider position crosshair */}
-          <ReferenceLine
-            x={T}
-            stroke="#F5EEDD"
-            strokeDasharray="3 3"
-            strokeOpacity={0.6}
-          />
-          <ReferenceLine
-            y={v}
-            stroke="#F5EEDD"
-            strokeDasharray="3 3"
-            strokeOpacity={0.6}
-          />
-          
-          {/* Grid cells colored by risk tier */}
-          <Scatter data={gridData} shape="square">
-            {gridData.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={getRiskColor(entry.tier)}
-                opacity={0.7}
-              />
+    <div className="bg-surface border border-border rounded-lg p-6 h-[440px] flex flex-col">
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <div>
+          <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-ink mb-1">
+            2D Coupling Heatmap
+          </h3>
+          <p className="text-[13px] text-ink-muted">
+            T (20-50°C) vs Wind (0-10 m/s) at <span className="font-mono tabular-nums">{snappedRh}%</span> RH
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-[12px] text-ink-muted">RH</label>
+          <select
+            value={snappedRh}
+            onChange={(e) => setRh(parseFloat(e.target.value))}
+            className="bg-canvas border border-hairline rounded-md px-2 py-1 text-[12px] text-ink"
+          >
+            {RHarr.map((r) => (
+              <option key={r} value={r}>{r}%</option>
             ))}
-          </Scatter>
-        </ScatterChart>
-      </ResponsiveContainer>
-      
+          </select>
+        </div>
+      </div>
+
+      <div className="relative flex-1 min-h-0">
+        <div
+          className="grid h-full w-full"
+          style={{ gridTemplateColumns: `repeat(${Tarr.length}, 1fr)`, gridTemplateRows: `repeat(${Warr.length}, 1fr)` }}
+        >
+          {Warr.map((vw, vi) =>
+            Tarr.map((t, ti) => {
+              const score = matrix[ti]?.[vi] ?? 0;
+              const tier = cellTier(score);
+              return (
+                <div
+                  key={`${vi}-${ti}`}
+                  className="border border-border/30"
+                  style={{ backgroundColor: getRiskColor(tier as 1|2|3|4|5), opacity: 0.85 }}
+                  title={`T=${t} v=${vw} score=${score.toFixed(1)}`}
+                />
+              );
+            })
+          )}
+        </div>
+        {/* Reference line: T = 35°C (vertical) */}
+        <div
+          className="absolute top-0 bottom-0 border-l-2 border-dashed border-risk-2 pointer-events-none"
+          style={{ left: `${tPct}%` }}
+        >
+          <span className="absolute top-1 left-1 text-[10px] text-risk-2 whitespace-nowrap">T=35°C Skin Limit</span>
+        </div>
+        {/* Reference line: v = 1.0 m/s (horizontal) */}
+        <div
+          className="absolute left-0 right-0 border-t-2 border-dashed border-risk-3 pointer-events-none"
+          style={{ top: `${vPct}%` }}
+        >
+          <span className="absolute right-1 -top-4 text-[10px] text-risk-3 whitespace-nowrap">v=1.0 m/s Stagnation</span>
+        </div>
+      </div>
+
       {/* Legend */}
-      <div className="flex items-center justify-center gap-4 mt-4 text-[11px] text-ink-muted">
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 bg-risk-1 rounded-sm"></div>
-          <span>Safe</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 bg-risk-2 rounded-sm"></div>
-          <span>Caution</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 bg-risk-3 rounded-sm"></div>
-          <span>Extreme</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 bg-risk-4 rounded-sm"></div>
-          <span>Danger</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 bg-risk-5 rounded-sm"></div>
-          <span>Deadly</span>
-        </div>
+      <div className="flex items-center justify-center gap-3 mt-3 text-[11px] text-ink-muted flex-wrap">
+        {grid.tier_names.map((name, i) => (
+          <div key={name} className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: getRiskColor((i + 1) as 1|2|3|4|5) }} />
+            <span>{name}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

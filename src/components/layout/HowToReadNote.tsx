@@ -21,7 +21,7 @@ export function HowToReadNote({ datasetName, inferenceLatencyMs }: HowToReadNote
           <span className="text-ink-tertiary">•</span>
           <span>
             The training label is <span className="text-ink">our own thermal-stress formula</span>
-            {datasetName ? ` (computed over ${datasetName})` : ''} — it is not an observed health outcome.
+            {datasetName ? `, computed over ${datasetName},` : ''} — it is not an observed health outcome.
           </span>
         </li>
         <li className="flex gap-2">

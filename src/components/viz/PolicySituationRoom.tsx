@@ -16,6 +16,12 @@
  */
 
 import { type ThermalSimulationOutput, getRiskColor, getRiskLabel, parseTierName } from '../../hooks/useThermalSimulation';
+import gridPredictorRaw from '../../data/grid_predictor.json';
+import { validateGridPredictor } from '../../engine/dataLoader';
+import type { GridPredictor } from '../../types/gridPredictor';
+
+const _v = validateGridPredictor(gridPredictorRaw);
+const grid = (_v.data ?? gridPredictorRaw) as unknown as GridPredictor;
 
 interface PolicySituationRoomProps {
   simulationData: ThermalSimulationOutput;
@@ -89,16 +95,19 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
   
   const tierColor = getRiskColor(displayTier);
   
-  // In kaggle mode, use the policy directive from data; otherwise use fallback
+  // Policy text from grid_predictor.json policy{} (framework guidance)
   let directive = POLICY_DIRECTIVES[displayTier];
   let actions: string[] = directive.actions;
-  
+
+  const gridPolicy = grid.policy?.[tierLabel];
+  if (gridPolicy) {
+    const gridActions = gridPolicy.split(/[;,]/).map(s => s.trim()).filter(s => s.length > 0);
+    if (gridActions.length > 0) actions = gridActions;
+  }
+
   if (mode === 'kaggle' && policyDirective) {
-    // Split policy directive by common separators
     const kaggleActions = policyDirective.split(/[;,]/).map(s => s.trim()).filter(s => s.length > 0);
-    if (kaggleActions.length > 0) {
-      actions = kaggleActions;
-    }
+    if (kaggleActions.length > 0) actions = kaggleActions;
   }
   
   // Convert hex color to rgba for background overlay
@@ -167,7 +176,7 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
       
       {/* Footer timestamp */}
       <div className="mt-4 pt-3 border-t border-border text-[11px] text-ink-muted">
-        {mode === 'kaggle' ? 'Real ML Model Output' : 'Physics Simulation Mode'} | TimeSeriesSplit: Zero Temporal Leakage
+        Tier from the trained model; actions are framework guidance
       </div>
     </div>
   );

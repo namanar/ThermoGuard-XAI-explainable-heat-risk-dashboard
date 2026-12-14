@@ -200,6 +200,7 @@ export function ModelCredibility({ artifact }: ModelCredibilityProps) {
                     type="category"
                     dataKey="feature"
                     width={110}
+                    interval={0}
                     tick={{ fill: '#A9BDC8', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' }}
                   />
                   <Tooltip
@@ -212,7 +213,7 @@ export function ModelCredibility({ artifact }: ModelCredibilityProps) {
                     }}
                     formatter={(value: number | string) => [Number(value).toFixed(3), 'Mean |SHAP|']}
                   />
-                  <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                  <Bar dataKey="value" radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#A9BDC8', fontSize: 10, formatter: (v: number) => v.toFixed(2) }}>
                     {globalShap.map((_, i) => (
                       <Cell key={i} fill={i === 0 ? '#EE7050' : '#E6C873'} />
                     ))}

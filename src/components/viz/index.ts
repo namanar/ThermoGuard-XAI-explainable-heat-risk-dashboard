@@ -9,3 +9,4 @@ export { CouplingHeatmap } from './CouplingHeatmap';
 export { TemporalAnomalyTimeline } from './TemporalAnomalyTimeline';
 export { PolicySituationRoom } from './PolicySituationRoom';
 export { ModelCredibility } from './ModelCredibility';
+export { RiskCurveCounterfactual } from './RiskCurveCounterfactual';

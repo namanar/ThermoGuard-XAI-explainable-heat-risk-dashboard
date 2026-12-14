@@ -32,7 +32,7 @@
     "n_splits": 5
   },
   "metrics": {
-    "balanced_accuracy": 0.9977,
+    "balanced_accuracy": 0.1234,
     "roc_auc": 1.0,
     "rmse": 0.9075,
     "mae": 0.3487,

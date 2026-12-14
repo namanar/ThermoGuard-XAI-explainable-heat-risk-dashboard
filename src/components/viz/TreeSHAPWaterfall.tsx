@@ -101,8 +101,10 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
             type="category"
             dataKey="feature"
             stroke="#A9BDC8"
+            interval={0}
             tick={{ fill: '#F5EEDD', fontFamily: 'Inter, system-ui', fontSize: 14 }}
             tickFormatter={formatFeature}
+            width={130}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} />
           
@@ -115,7 +117,7 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
           />
           
           {/* Bars colored by contribution direction */}
-          <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+          <Bar dataKey="value" radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#A9BDC8', fontSize: 10, formatter: (v: number) => (v >= 0 ? '+' : '') + v.toFixed(2) }}>
             {contributions.map((entry, index) => (
               <Cell
                 key={`cell-${index}`}

@@ -5,7 +5,7 @@ import { LivePredictor } from './components/layout/LivePredictor';
 import { KPIPanel } from './components/layout/KPIPanel';
 import { ArtifactLoaderModal } from './components/layout/ArtifactLoaderModal';
 import { HowToReadNote } from './components/layout/HowToReadNote';
-import { TreeSHAPWaterfall, CouplingHeatmap, TemporalAnomalyTimeline, PolicySituationRoom, ModelCredibility } from './components/viz';
+import { TreeSHAPWaterfall, CouplingHeatmap, TemporalAnomalyTimeline, PolicySituationRoom, ModelCredibility, RiskCurveCounterfactual } from './components/viz';
 
 function App() {
   const [loaderOpen, setLoaderOpen] = useState(false);
@@ -84,10 +84,13 @@ function App() {
           <TreeSHAPWaterfall simulationData={simulationData} />
           <CouplingHeatmap simulationData={simulationData} />
         </div>
+
+        {/* Risk Curve + Counterfactual */}
+        <RiskCurveCounterfactual simulationData={simulationData} />
         
         {/* Bottom Row: Temporal Anomaly Timeline + Policy Situation Room */}
         <div className="grid grid-cols-2 gap-6">
-          <TemporalAnomalyTimeline simulationData={simulationData} />
+          <TemporalAnomalyTimeline />
           <PolicySituationRoom simulationData={simulationData} />
         </div>
 
