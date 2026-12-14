@@ -19,7 +19,7 @@ interface TreeSHAPWaterfallProps {
 }
 
 export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
-  const { shap, baseline, physics } = simulationData;
+  const { shap, baseline, score } = simulationData;
   
   // Build waterfall data sorted by absolute magnitude (largest impact at top)
   // Support dynamic feature lists from kaggle artifact
@@ -77,7 +77,7 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
           <span>Baseline E[f(X)] = {baseline.toFixed(2)}</span>
           <span>→</span>
           <span>Final f(x) = {finalPrediction.toFixed(3)}</span>
-          <span className="text-ink-muted">(WBGT: {physics.WBGT.toFixed(2)})</span>
+          <span className="text-ink-muted">(Risk score: {score.toFixed(2)})</span>
           {additivityOK && (
             <span className="text-risk-1 text-[11px]">✓ Additivity OK</span>
           )}

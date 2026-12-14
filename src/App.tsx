@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { useThermalSimulation } from './hooks/useThermalSimulation';
 import { Header } from './components/layout/Header';
-import { ControlPanel } from './components/layout/ControlPanel';
+import { LivePredictor } from './components/layout/LivePredictor';
 import { KPIPanel } from './components/layout/KPIPanel';
+import { ArtifactLoaderModal } from './components/layout/ArtifactLoaderModal';
 import { HowToReadNote } from './components/layout/HowToReadNote';
 import { TreeSHAPWaterfall, CouplingHeatmap, TemporalAnomalyTimeline, PolicySituationRoom, ModelCredibility } from './components/viz';
 
 function App() {
+  const [loaderOpen, setLoaderOpen] = useState(false);
   const simulationData = useThermalSimulation({
     T: 34.5,
     RH: 82,
@@ -27,7 +30,16 @@ function App() {
     riskTierAbsolute,
     policyDirective,
     artifact,
+    selectedEvent,
   } = simulationData;
+
+  // Original inputs of the selected event (for "Reset to selected event")
+  const selectedEventInputs = selectedEvent
+    ? (selectedEvent.inputs || selectedEvent.raw_inputs || {})
+    : {};
+  const resetValues = selectedEvent
+    ? { T: selectedEventInputs.Temp_C ?? inputs.T, RH: selectedEventInputs.Humidity_pct ?? inputs.RH, v: selectedEventInputs.Wind_m_s ?? inputs.v }
+    : null;
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -40,19 +52,25 @@ function App() {
         onCityEventSelect={selectCityEvent}
         artifact={artifact}
       />
+      <div className="container mx-auto px-6 pt-4">
+        <button onClick={() => setLoaderOpen(true)} className="px-3 py-1.5 bg-canvas border border-hairline rounded-md text-[13px] text-ink-muted hover:text-ink">
+          Load artifacts
+        </button>
+      </div>
+      <ArtifactLoaderModal open={loaderOpen} onClose={() => setLoaderOpen(false)} onLoad={simulationData.loadArtifacts} />
       
       <main className="container mx-auto px-6 py-8 space-y-6">
-        {/* Top Row: Control Panel + KPI Panel */}
+        {/* Top Row: Live Predictor + KPI Panel */}
         <div className="grid grid-cols-2 gap-6">
-          <ControlPanel
-            temperature={inputs.T}
-            humidity={inputs.RH}
-            windSpeed={inputs.v}
-            physics={physics}
-            onUpdate={updateInputs}
+          <LivePredictor
+            T={inputs.T}
+            RH={inputs.RH}
+            v={inputs.v}
+            onInputsChange={(t, rh, v) => updateInputs({ T: t, RH: rh, v })}
+            resetValues={resetValues}
           />
           <KPIPanel 
-            wbgt={physics.WBGT} 
+            score={simulationData.score} 
             riskTier={physics.riskTier}
             mode={mode}
             riskTierLabel={riskTierLabel}

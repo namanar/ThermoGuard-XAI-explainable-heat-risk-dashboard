@@ -75,8 +75,8 @@ const POLICY_DIRECTIVES: Record<1 | 2 | 3 | 4 | 5, { emoji: string; actions: str
 };
 
 export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps) {
-  const { physics, mode, riskTierLabel, policyDirective } = simulationData;
-  const { riskTier, WBGT } = physics;
+  const { physics, mode, riskTierLabel, policyDirective, score } = simulationData;
+  const { riskTier } = physics;
   
   // Determine display tier and label
   const displayTier = mode === 'kaggle' && riskTierLabel 
@@ -129,7 +129,7 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
             Actionable directives for <span className="font-semibold" style={{ color: tierColor }}>{tierLabel}</span>
           </span>
           <span className="text-[11px] font-mono tabular-nums text-ink-muted">
-            WBGT: {WBGT.toFixed(2)}
+            Risk score: {score.toFixed(2)}
           </span>
         </div>
       </div>

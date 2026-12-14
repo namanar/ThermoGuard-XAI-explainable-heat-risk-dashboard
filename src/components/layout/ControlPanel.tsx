@@ -9,7 +9,7 @@
  * Plus 4 live auto-computed physics badges.
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import NumberFlow from '@number-flow/react';
 import type { PhysicsOutput } from '../../engine/thermalPhysics';
 
@@ -25,6 +25,13 @@ export function ControlPanel({ temperature, humidity, windSpeed, physics, onUpda
   const [localT, setLocalT] = useState(temperature);
   const [localRH, setLocalRH] = useState(humidity);
   const [localV, setLocalV] = useState(windSpeed);
+
+  // Sync local state when selected city/event changes
+  useEffect(() => {
+    setLocalT(temperature);
+    setLocalRH(humidity);
+    setLocalV(windSpeed);
+  }, [temperature, humidity, windSpeed]);
 
   // Debounced update with requestAnimationFrame for 60fps smooth scrubbing
   const handleSliderChange = useCallback((key: 'T' | 'RH' | 'v', value: number) => {

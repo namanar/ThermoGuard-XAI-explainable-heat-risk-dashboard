@@ -19,16 +19,25 @@ import { useState, useMemo } from 'react';
 import { type ThermalInputs, computeThermalPhysics, type PhysicsOutput } from '../engine/thermalPhysics';
 import { propagateUncertainty, type UncertaintyOutput } from '../engine/uncertainty';
 import kaggleArtifactRaw from '../data/kaggle_artifact.json';
-import { validateKaggleArtifact } from '../engine/dataLoader';
+import gridPredictorRaw from '../data/grid_predictor.json';
+import { validateKaggleArtifact, validateGridPredictor } from '../engine/dataLoader';
 import type { KaggleArtifact, CityEvent } from '../types/kaggle';
+import type { GridPredictor } from '../types/gridPredictor';
+import { predict } from '../engine/gridPredictor';
 
-// Validate at module load; fail loudly if invalid
-const _validation = validateKaggleArtifact(kaggleArtifactRaw);
-if (!_validation.ok) {
+const _kaggleValidation = validateKaggleArtifact(kaggleArtifactRaw);
+if (!_kaggleValidation.ok) {
   // eslint-disable-next-line no-console
-  console.error('kaggle_artifact validation errors:', _validation.errors);
+  console.error('kaggle_artifact validation errors:', _kaggleValidation.errors);
 }
-const kaggleArtifact = (_validation.data ?? kaggleArtifactRaw) as unknown as KaggleArtifact;
+const _initialKaggle = (_kaggleValidation.data ?? kaggleArtifactRaw) as unknown as KaggleArtifact;
+
+const _gridValidation = validateGridPredictor(gridPredictorRaw);
+if (!_gridValidation.ok) {
+  // eslint-disable-next-line no-console
+  console.error('grid_predictor validation errors:', _gridValidation.errors);
+}
+const _initialGrid = (_gridValidation.data ?? gridPredictorRaw) as unknown as GridPredictor;
 
 // Physics-mode scenario presets (scenario inputs only; not model data)
 const PHYSICS_PRESETS = [
@@ -52,10 +61,14 @@ export interface AnomalyDetection {
 export interface ThermalSimulationOutput {
   /** Current thermal inputs */
   inputs: ThermalInputs;
-  /** All physics features + WBGT + risk tier */
+  /** All physics features + risk tier */
   physics: PhysicsOutput;
   /** TreeSHAP contributions from baseline */
   shap: SHAPContributions;
+  /** Model risk score (from grid interpolation or kaggle event) */
+  score: number;
+  /** Alert probability (from grid) */
+  prob: number;
   /** Uncertainty bounds (aleatoric/epistemic/predictive) */
   uncertainty: UncertaintyOutput;
   /** Anomaly detection */
@@ -162,6 +175,8 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
   const [mode, setMode] = useState<'physics' | 'kaggle'>('kaggle');
   const [selectedCity, setSelectedCity] = useState<string>('Kanpur');
   const [selectedEventIndex, setSelectedEventIndex] = useState<number>(0);
+  const [kaggleArtifact, setKaggleArtifact] = useState<KaggleArtifact>(_initialKaggle);
+  const [gridPredictor, setGridPredictor] = useState<GridPredictor>(_initialGrid);
   
   const [inputs, setInputs] = useState<ThermalInputs>({
     T: initialInputs?.T ?? 34.5,
@@ -170,7 +185,7 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
   });
   
   // Get Kaggle artifact safely
-  const artifact = kaggleArtifact as unknown as KaggleArtifact;
+  const artifact = kaggleArtifact;
   
   // Compute all outputs (memoized)
   const output = useMemo<ThermalSimulationOutput>(() => {
@@ -180,13 +195,18 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
       if (!cityEvents || selectedEventIndex >= cityEvents.length) {
         // Fallback to benchmark_event if city not found
         const event = artifact.benchmark_event;
-        const eventInputs = event.raw_inputs || event.inputs || {};
-        
+        const eventInputs = (event.raw_inputs || event.inputs || {}) as Record<string, number>;
+        const T = eventInputs.Temp_C || 0;
+        const RH = eventInputs.Humidity_pct || 0;
+        const v = eventInputs.Wind_m_s || 0;
+        const gridPred = predict(gridPredictor, T, RH, v);
         return {
-          inputs: { T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 },
-          physics: computeThermalPhysics({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+          inputs: { T, RH, v },
+          physics: computeThermalPhysics({ T, RH, v }),
           shap: event.shap_contributions,
-          uncertainty: propagateUncertainty({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+          score: event.shap_prediction ?? gridPred.score,
+          prob: gridPred.prob,
+          uncertainty: propagateUncertainty({ T, RH, v }),
           anomaly: { score: 0, intensity: 0, impact: 'low' as const },
           baseline: event.shap_baseline,
           mode: 'kaggle',
@@ -200,12 +220,18 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
       if (!event) {
         // Fallback if event not found
         const fallbackEvent = artifact.benchmark_event;
-        const fallbackInputs = fallbackEvent.raw_inputs || fallbackEvent.inputs || {};
+        const fallbackInputs = (fallbackEvent.raw_inputs || fallbackEvent.inputs || {}) as Record<string, number>;
+        const T = fallbackInputs.Temp_C || 0;
+        const RH = fallbackInputs.Humidity_pct || 0;
+        const v = fallbackInputs.Wind_m_s || 0;
+        const gridPred = predict(gridPredictor, T, RH, v);
         return {
-          inputs: { T: fallbackInputs.Temp_C || 0, RH: fallbackInputs.Humidity_pct || 0, v: fallbackInputs.Wind_m_s || 0 },
-          physics: computeThermalPhysics({ T: fallbackInputs.Temp_C || 0, RH: fallbackInputs.Humidity_pct || 0, v: fallbackInputs.Wind_m_s || 0 }),
+          inputs: { T, RH, v },
+          physics: computeThermalPhysics({ T, RH, v }),
           shap: fallbackEvent.shap_contributions,
-          uncertainty: propagateUncertainty({ T: fallbackInputs.Temp_C || 0, RH: fallbackInputs.Humidity_pct || 0, v: fallbackInputs.Wind_m_s || 0 }),
+          score: fallbackEvent.shap_prediction ?? gridPred.score,
+          prob: gridPred.prob,
+          uncertainty: propagateUncertainty({ T, RH, v }),
           anomaly: { score: 0, intensity: 0, impact: 'low' as const },
           baseline: fallbackEvent.shap_baseline,
           mode: 'kaggle',
@@ -216,12 +242,18 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
       }
       
       const eventInputs = event.inputs || event.raw_inputs || {};
+      const T = eventInputs.Temp_C || 0;
+      const RH = eventInputs.Humidity_pct || 0;
+      const v = eventInputs.Wind_m_s || 0;
+      const gridPred = predict(gridPredictor, T, RH, v);
       
       return {
-        inputs: { T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 },
-        physics: computeThermalPhysics({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+        inputs: { T, RH, v },
+        physics: computeThermalPhysics({ T, RH, v }),
         shap: event.shap_contributions,
-        uncertainty: propagateUncertainty({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+        score: event.shap_prediction ?? gridPred.score,
+        prob: gridPred.prob,
+        uncertainty: propagateUncertainty({ T, RH, v }),
         anomaly: { score: 0, intensity: 0, impact: 'low' as const },
         baseline: event.shap_baseline,
         mode: 'kaggle',
@@ -231,24 +263,27 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
         riskTierAbsolute: event.risk_tier_absolute_AT,
       };
     } else {
-      // Physics simulation mode (original behavior)
+      // Physics simulation mode: use grid predictor for score/prob
       const physics = computeThermalPhysics(inputs);
       const baseline = kaggleArtifact.benchmark_event?.shap_baseline ?? 43.77;
       const shap = computeSHAPContributions(inputs, physics, baseline);
       const uncertainty = propagateUncertainty(inputs);
       const anomaly = detectAnomaly(inputs, physics, baseline);
+      const gridPred = predict(gridPredictor, inputs.T, inputs.RH, inputs.v);
       
       return {
         inputs,
         physics,
         shap,
+        score: gridPred.score,
+        prob: gridPred.prob,
         uncertainty,
         anomaly,
         baseline,
         mode: 'physics',
       };
     }
-  }, [mode, selectedCity, selectedEventIndex, inputs, artifact]);
+  }, [mode, selectedCity, selectedEventIndex, inputs, kaggleArtifact, gridPredictor]);
   
   // Update individual input values
   const updateInputs = (updates: Partial<ThermalInputs>) => {
@@ -275,10 +310,21 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
   };
   
   // Get available cities
-  const cities = artifact.cities_loaded || [];
+  const cities = kaggleArtifact.cities_loaded || [];
   
+  // Load/swap artifacts (validates; returns error list, empty on success)
+  const loadArtifacts = (kaggleRaw: unknown, gridRaw: unknown): string[] => {
+    const kv = validateKaggleArtifact(kaggleRaw);
+    const gv = validateGridPredictor(gridRaw);
+    const errors = [...kv.errors, ...gv.errors];
+    if (errors.length > 0) return errors;
+    if (kv.data) setKaggleArtifact(kv.data as unknown as KaggleArtifact);
+    if (gv.data) setGridPredictor(gv.data as unknown as GridPredictor);
+    return [];
+  };
+
   // Get events for selected city
-  const cityEvents = artifact.city_events?.[selectedCity] || [];
+  const cityEvents = kaggleArtifact.city_events?.[selectedCity] || [];
   
   return {
     ...output,
@@ -290,7 +336,10 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
     cityEvents,
     selectedCity,
     selectedEventIndex,
-    artifact,
+    artifact: kaggleArtifact,
+    gridPredictor,
+    loadArtifacts,
+    selectedEvent: output.selectedEvent,
   };
 }
 

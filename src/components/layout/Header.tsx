@@ -39,44 +39,42 @@ export function Header({
   ];
 
   return (
-    <header className="bg-surface-1 border-b border-hairline px-6 py-3 flex items-center justify-between">
-      {/* Left: Title + City/Event Selector */}
-      <div className="flex items-center gap-6">
-        <h1 className="text-[20px] font-semibold tracking-[-0.4px] text-ink whitespace-nowrap">
-          Heatwave XAI & Policy Situation Room
-        </h1>
-        
-        {cities.length > 0 && onCityEventSelect && (
-          <CityEventSelector
-            cities={cities}
-            selectedCity={selectedCity}
-            selectedEventIndex={selectedEventIndex}
-            cityEvents={cityEvents}
-            onSelect={onCityEventSelect}
-          />
-        )}
+    <header className="bg-surface-1 border-b border-hairline px-6 py-3 space-y-2">
+      {/* Top row: Title + City/Event Selector + Presets */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-6 flex-wrap">
+          <h1 className="text-[20px] font-semibold tracking-[-0.4px] text-ink whitespace-nowrap">
+            Heatwave XAI & Policy Situation Room
+          </h1>
+          {cities.length > 0 && onCityEventSelect && (
+            <CityEventSelector
+              cities={cities}
+              selectedCity={selectedCity}
+              selectedEventIndex={selectedEventIndex}
+              cityEvents={cityEvents}
+              onSelect={onCityEventSelect}
+            />
+          )}
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {presets.map((preset) => (
+            <button
+              key={preset.name}
+              onClick={() => onPresetSelect?.(preset.name)}
+              className="px-3 py-1.5 bg-canvas border border-hairline rounded-md text-[13px] text-ink-muted hover:text-ink hover:border-hairline-strong transition-colors duration-200"
+              title={`Physics Mode: ${preset.params}`}
+            >
+              {preset.name}
+            </button>
+          ))}
+        </div>
       </div>
-
-      {/* Center: Model Guardrail Pills (data-driven) */}
-      <div className="flex items-center gap-2">
+      {/* Guardrail pills row (horizontally scrollable) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <GuardrailPill>TimeSeriesSplit x{nSplits}</GuardrailPill>
         <GuardrailPill>5x False-Neg Penalty</GuardrailPill>
         <GuardrailPill>Monotonic dRisk/dT &gt;= 0: {allPass ? 'PASS' : 'FAIL'} ({nCombos})</GuardrailPill>
         <GuardrailPill>XGBoost + LightGBM 0.5/0.5</GuardrailPill>
-      </div>
-
-      {/* Right: Preset Buttons (Physics Mode) */}
-      <div className="flex items-center gap-2">
-        {presets.map((preset) => (
-          <button
-            key={preset.name}
-            onClick={() => onPresetSelect?.(preset.name)}
-            className="px-3 py-1.5 bg-canvas border border-hairline rounded-md text-[13px] text-ink-muted hover:text-ink hover:border-hairline-strong transition-colors duration-200"
-            title={`Physics Mode: ${preset.params}`}
-          >
-            {preset.name}
-          </button>
-        ))}
       </div>
     </header>
   );

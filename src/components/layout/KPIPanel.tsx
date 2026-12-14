@@ -9,7 +9,7 @@ import NumberFlow from '@number-flow/react';
 import { getRiskColor, getRiskLabel, parseTierName } from '../../hooks/useThermalSimulation';
 
 interface KPIPanelProps {
-  wbgt: number;
+  score: number;
   riskTier: 1 | 2 | 3 | 4 | 5;
   mode?: 'physics' | 'kaggle';
   riskTierLabel?: string;
@@ -17,7 +17,7 @@ interface KPIPanelProps {
   policyDirective?: string;
 }
 
-export function KPIPanel({ wbgt, riskTier, mode = 'physics', riskTierLabel, riskTierAbsolute, policyDirective }: KPIPanelProps) {
+export function KPIPanel({ score, riskTier, mode = 'physics', riskTierLabel, riskTierAbsolute, policyDirective }: KPIPanelProps) {
   // In kaggle mode, use the tier label from data; otherwise use default
   const displayTier = mode === 'kaggle' && riskTierLabel 
     ? parseTierName(riskTierLabel) 
@@ -30,12 +30,12 @@ export function KPIPanel({ wbgt, riskTier, mode = 'physics', riskTierLabel, risk
 
   return (
     <div className="bg-surface-1 border border-hairline rounded-panel p-6 flex flex-col items-center justify-center space-y-6">
-      {/* Primary KPI: WBGT Score */}
+      {/* Primary KPI: Risk Score */}
       <div className="text-center">
         <div className="font-mono text-[72px] font-bold tabular-nums text-ink leading-none">
-          <NumberFlow value={wbgt} format={{ maximumFractionDigits: 1 }} />
+          <NumberFlow value={score} format={{ maximumFractionDigits: 1 }} />
         </div>
-        <div className="text-[16px] text-ink-subtle mt-2">°C WBGT</div>
+        <div className="text-[16px] text-ink-subtle mt-2">Risk score</div>
       </div>
 
       {/* Risk Classification Badge */}
@@ -64,7 +64,7 @@ export function KPIPanel({ wbgt, riskTier, mode = 'physics', riskTierLabel, risk
         ) : (
           <>
             <div className="text-[12px] text-ink-subtle">
-              Continuous WBGT Score + Heat-Risk Tier
+              Model risk score + heat-risk tier
             </div>
             <div className="text-[11px] font-mono text-ink-tertiary">
               Constrained GBDT Ensemble Output

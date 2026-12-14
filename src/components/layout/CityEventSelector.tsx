@@ -28,12 +28,7 @@ export function CityEventSelector({
     onSelect(selectedCity, parseInt(e.target.value, 10));
   };
 
-  const currentEvent = cityEvents[selectedEventIndex];
-  const eventLabel = currentEvent?.kind
-    ? currentEvent.kind === 'peak_day'
-      ? 'Peak Heat Day'
-      : 'Monsoon Humid Day'
-    : 'Benchmark Event';
+  // (currentEvent no longer displayed; selector shows it inline)
 
   return (
     <div className="flex items-center gap-3">
@@ -72,11 +67,7 @@ export function CityEventSelector({
         </select>
       </div>
 
-      <div className="flex flex-col justify-end">
-        <div className="text-[11px] font-mono text-ink-tertiary">
-          {eventLabel} • {currentEvent?.date || 'N/A'}
-        </div>
-      </div>
+      {/* (event label shown in dropdown; no duplicate) */}
     </div>
   );
 }
