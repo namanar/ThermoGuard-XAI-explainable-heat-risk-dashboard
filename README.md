@@ -100,7 +100,7 @@ Read this before quoting any number above.
 ## Quick start
 
 ```bash
-git clone https://github.com/REPLACE_ME/thermoguard-xai.git
+git clone https://github.com/namanar/ThermoGuard-XAI-explainable-heat-risk-dashboard.git
 cd thermoguard-xai
 npm install
 npm run dev          # http://localhost:5173
