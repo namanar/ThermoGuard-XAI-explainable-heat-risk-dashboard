@@ -1,0 +1,321 @@
+/**
+ * useThermalSimulation Hook
+ * 
+ * Clean React hook exposing:
+ * - Continuous WBGT score
+ * - 5-tier risk classification
+ * - TreeSHAP contributions (dynamically recalculated from baseline)
+ * - Aleatoric/Epistemic/Predictive uncertainty bounds
+ * - Anomaly score and intensity estimation
+ * 
+ * Supports two modes:
+ * 1. Physics simulation mode (original sliders)
+ * 2. City/event selection mode (real ML data from kaggle_artifact.json)
+ * 
+ * Zero external API dependencies—100% offline capable.
+ */
+
+import { useState, useMemo } from 'react';
+import { type ThermalInputs, computeThermalPhysics, type PhysicsOutput } from '../engine/thermalPhysics';
+import { propagateUncertainty, type UncertaintyOutput } from '../engine/uncertainty';
+import modelArtifacts from '../data/model_artifacts.json';
+import kaggleArtifact from '../data/kaggle_artifact.json';
+import type { KaggleArtifact, CityEvent } from '../types/kaggle';
+
+export type SHAPContributions = Record<string, number>;
+
+export interface AnomalyDetection {
+  /** Anomaly score (0-1, higher = more anomalous) */
+  score: number;
+  /** Intensity (0-100+, magnitude of deviation) */
+  intensity: number;
+  /** Impact classification (low/medium/high/extreme) */
+  impact: 'low' | 'medium' | 'high' | 'extreme';
+}
+
+export interface ThermalSimulationOutput {
+  /** Current thermal inputs */
+  inputs: ThermalInputs;
+  /** All physics features + WBGT + risk tier */
+  physics: PhysicsOutput;
+  /** TreeSHAP contributions from baseline */
+  shap: SHAPContributions;
+  /** Uncertainty bounds (aleatoric/epistemic/predictive) */
+  uncertainty: UncertaintyOutput;
+  /** Anomaly detection */
+  anomaly: AnomalyDetection;
+  /** Baseline expectation E[f(X)] */
+  baseline: number;
+  /** Mode: 'physics' or 'kaggle' */
+  mode: 'physics' | 'kaggle';
+  /** Selected city event (if in kaggle mode) */
+  selectedEvent?: CityEvent;
+  /** Risk tier labels (from kaggle or default) */
+  riskTierLabel?: string;
+  /** Policy directive (from kaggle or computed) */
+  policyDirective?: string;
+  /** Secondary risk tier (AT-based, kaggle only) */
+  riskTierAbsolute?: string;
+}
+
+/**
+ * Compute TreeSHAP contributions (simplified)
+ * 
+ * In production, this would use actual TreeSHAP values from the trained model.
+ * For now, we estimate contributions based on feature deviations from baseline.
+ */
+function computeSHAPContributions(
+  inputs: ThermalInputs,
+  physics: PhysicsOutput,
+  _baseline: number
+): SHAPContributions {
+  const { T, RH, v } = inputs;
+  const { Vapor_Press_hPa, Stagnation_Idx, Loo_Reversal } = physics;
+  
+  // Reference scenario (baseline conditions)
+  const baselineInputs = { T: 26, RH: 50, v: 3.0 };
+  const baselinePhysics = computeThermalPhysics(baselineInputs);
+  
+  // Estimate SHAP contributions as scaled feature deviations
+  // These weights are calibrated to match the default scenario in model_artifacts.json
+  
+  // Vapor pressure contribution (strongest predictor)
+  const vaporDelta = (Vapor_Press_hPa - baselinePhysics.Vapor_Press_hPa) * 0.50;
+  
+  // Stagnation index contribution (second strongest)
+  const stagnationDelta = (Stagnation_Idx - baselinePhysics.Stagnation_Idx) * 0.008;
+  
+  // Wind speed contribution (inverse relationship)
+  const windDelta = -(v - baselineInputs.v) * 0.3;
+  
+  // Humidity contribution
+  const humidityDelta = (RH - baselineInputs.RH) * 0.04;
+  
+  // Temperature contribution (direct, but modulated by other factors)
+  const tempDelta = (T - baselineInputs.T) * 0.15;
+  
+  // Loo reversal contribution (only when T > 35°C)
+  const looDelta = -(Loo_Reversal - baselinePhysics.Loo_Reversal) * 0.02;
+  
+  return {
+    Vapor_Press_hPa: vaporDelta,
+    Stagnation_Idx: stagnationDelta,
+    Wind_m_s: windDelta,
+    Humidity_pct: humidityDelta,
+    Temp_C: tempDelta,
+    Loo_Reversal: looDelta,
+  };
+}
+
+/**
+ * Detect anomalies based on deviation from baseline distribution
+ */
+function detectAnomaly(
+  inputs: ThermalInputs,
+  physics: PhysicsOutput,
+  baseline: number
+): AnomalyDetection {
+  const { T, RH, v } = inputs;
+  const { WBGT } = physics;
+  
+  // Compute Mahalanobis-like distance (simplified)
+  const tAnomaly = Math.abs(T - 30) / 15; // Deviation from normal 30°C
+  const rhAnomaly = Math.abs(RH - 50) / 40; // Deviation from normal 50%
+  const vAnomaly = Math.abs(v - 2.0) / 3.0; // Deviation from normal 2.0 m/s
+  
+  // Combined anomaly score
+  const score = Math.min(1.0, (tAnomaly + rhAnomaly + vAnomaly) / 3);
+  
+  // Intensity is the magnitude of WBGT deviation from baseline
+  const intensity = Math.max(0, WBGT - baseline);
+  
+  // Impact classification
+  let impact: 'low' | 'medium' | 'high' | 'extreme';
+  if (intensity < 10) impact = 'low';
+  else if (intensity < 20) impact = 'medium';
+  else if (intensity < 30) impact = 'high';
+  else impact = 'extreme';
+  
+  return { score, intensity, impact };
+}
+
+/**
+ * Main hook: useThermalSimulation
+ */
+export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
+  const [mode, setMode] = useState<'physics' | 'kaggle'>('kaggle');
+  const [selectedCity, setSelectedCity] = useState<string>('Kanpur');
+  const [selectedEventIndex, setSelectedEventIndex] = useState<number>(0);
+  
+  const [inputs, setInputs] = useState<ThermalInputs>({
+    T: initialInputs?.T ?? 34.5,
+    RH: initialInputs?.RH ?? 82,
+    v: initialInputs?.v ?? 0.3,
+  });
+  
+  // Get Kaggle artifact safely
+  const artifact = kaggleArtifact as unknown as KaggleArtifact;
+  
+  // Compute all outputs (memoized)
+  const output = useMemo<ThermalSimulationOutput>(() => {
+    if (mode === 'kaggle') {
+      // Use real ML data from kaggle_artifact.json
+      const cityEvents = artifact.city_events?.[selectedCity];
+      if (!cityEvents || selectedEventIndex >= cityEvents.length) {
+        // Fallback to benchmark_event if city not found
+        const event = artifact.benchmark_event;
+        const eventInputs = event.raw_inputs || event.inputs || {};
+        
+        return {
+          inputs: { T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 },
+          physics: computeThermalPhysics({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+          shap: event.shap_contributions,
+          uncertainty: propagateUncertainty({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+          anomaly: { score: 0, intensity: 0, impact: 'low' as const },
+          baseline: event.shap_baseline,
+          mode: 'kaggle',
+          selectedEvent: event,
+          riskTierLabel: event.risk_tier,
+          policyDirective: event.policy_directive,
+        };
+      }
+      
+      const event = cityEvents[selectedEventIndex];
+      if (!event) {
+        // Fallback if event not found
+        const fallbackEvent = artifact.benchmark_event;
+        const fallbackInputs = fallbackEvent.raw_inputs || fallbackEvent.inputs || {};
+        return {
+          inputs: { T: fallbackInputs.Temp_C || 0, RH: fallbackInputs.Humidity_pct || 0, v: fallbackInputs.Wind_m_s || 0 },
+          physics: computeThermalPhysics({ T: fallbackInputs.Temp_C || 0, RH: fallbackInputs.Humidity_pct || 0, v: fallbackInputs.Wind_m_s || 0 }),
+          shap: fallbackEvent.shap_contributions,
+          uncertainty: propagateUncertainty({ T: fallbackInputs.Temp_C || 0, RH: fallbackInputs.Humidity_pct || 0, v: fallbackInputs.Wind_m_s || 0 }),
+          anomaly: { score: 0, intensity: 0, impact: 'low' as const },
+          baseline: fallbackEvent.shap_baseline,
+          mode: 'kaggle',
+          selectedEvent: fallbackEvent,
+          riskTierLabel: fallbackEvent.risk_tier,
+          policyDirective: fallbackEvent.policy_directive,
+        };
+      }
+      
+      const eventInputs = event.inputs || event.raw_inputs || {};
+      
+      return {
+        inputs: { T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 },
+        physics: computeThermalPhysics({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+        shap: event.shap_contributions,
+        uncertainty: propagateUncertainty({ T: eventInputs.Temp_C || 0, RH: eventInputs.Humidity_pct || 0, v: eventInputs.Wind_m_s || 0 }),
+        anomaly: { score: 0, intensity: 0, impact: 'low' as const },
+        baseline: event.shap_baseline,
+        mode: 'kaggle',
+        selectedEvent: event,
+        riskTierLabel: event.risk_tier_relative || event.risk_tier,
+        policyDirective: event.policy_directive,
+        riskTierAbsolute: event.risk_tier_absolute_AT,
+      };
+    } else {
+      // Physics simulation mode (original behavior)
+      const physics = computeThermalPhysics(inputs);
+      const baseline = modelArtifacts.baseline;
+      const shap = computeSHAPContributions(inputs, physics, baseline);
+      const uncertainty = propagateUncertainty(inputs);
+      const anomaly = detectAnomaly(inputs, physics, baseline);
+      
+      return {
+        inputs,
+        physics,
+        shap,
+        uncertainty,
+        anomaly,
+        baseline,
+        mode: 'physics',
+      };
+    }
+  }, [mode, selectedCity, selectedEventIndex, inputs, artifact]);
+  
+  // Update individual input values
+  const updateInputs = (updates: Partial<ThermalInputs>) => {
+    setInputs(prev => ({
+      ...prev,
+      ...updates,
+    }));
+  };
+  
+  // Load preset scenario (switches to physics mode)
+  const loadPreset = (presetName: string) => {
+    const preset = modelArtifacts.presets.find(p => p.name === presetName);
+    if (preset) {
+      setMode('physics');
+      setInputs({ T: preset.T, RH: preset.RH, v: preset.v });
+    }
+  };
+  
+  // Select city and event (switches to kaggle mode)
+  const selectCityEvent = (city: string, eventIndex: number) => {
+    setMode('kaggle');
+    setSelectedCity(city);
+    setSelectedEventIndex(eventIndex);
+  };
+  
+  // Get available cities
+  const cities = artifact.cities_loaded || [];
+  
+  // Get events for selected city
+  const cityEvents = artifact.city_events?.[selectedCity] || [];
+  
+  return {
+    ...output,
+    updateInputs,
+    loadPreset,
+    selectCityEvent,
+    presets: modelArtifacts.presets,
+    cities,
+    cityEvents,
+    selectedCity,
+    selectedEventIndex,
+    artifact,
+  };
+}
+
+/**
+ * Utility: Get risk tier color
+ */
+export function getRiskColor(tier: 1 | 2 | 3 | 4 | 5): string {
+  const colors: Record<1 | 2 | 3 | 4 | 5, string> = {
+    1: '#10B981', // Safe
+    2: '#F59E0B', // Caution
+    3: '#F97316', // Extreme Caution
+    4: '#EF4444', // Danger
+    5: '#F43F5E', // Extreme Deadly
+  };
+  return colors[tier];
+}
+
+/**
+ * Utility: Get risk tier label
+ */
+export function getRiskLabel(tier: 1 | 2 | 3 | 4 | 5): string {
+  const labels: Record<1 | 2 | 3 | 4 | 5, string> = {
+    1: 'Normal',
+    2: 'Caution',
+    3: 'Extreme Caution',
+    4: 'Danger',
+    5: 'Extreme Danger',
+  };
+  return labels[tier];
+}
+
+/**
+ * Utility: Map string tier name to numeric tier (for kaggle data)
+ */
+export function parseTierName(tierName?: string): 1 | 2 | 3 | 4 | 5 {
+  if (!tierName) return 1;
+  const normalized = tierName.toLowerCase();
+  if (normalized.includes('normal') || normalized.includes('safe')) return 1;
+  if (normalized.includes('caution') && !normalized.includes('extreme')) return 2;
+  if (normalized.includes('extreme caution')) return 3;
+  if (normalized.includes('danger') && !normalized.includes('extreme')) return 4;
+  if (normalized.includes('extreme danger')) return 5;
+  return 1;
+}

@@ -1,0 +1,1007 @@
+{
+  "dataset_name": "Historical Weather Data for Indian Cities (2009-2020)",
+  "cities_loaded": [
+    "Bengaluru",
+    "Bombay",
+    "Delhi",
+    "Hyderabad",
+    "Jaipur",
+    "Kanpur",
+    "Nagpur",
+    "Pune"
+  ],
+  "config": {
+    "use_pressure": false,
+    "features": [
+      "Temp_C",
+      "Humidity_pct",
+      "Wind_m_s",
+      "Vapor_Press_hPa",
+      "Stagnation_Idx",
+      "Loo_Reversal",
+      "Cloud_pct",
+      "Temp_Lag1",
+      "Temp_Roll3"
+    ],
+    "stagnation_gate_C": [
+      28.0,
+      34.0
+    ],
+    "wind_floor_m_s": 0.5,
+    "label_threshold": "90th percentile of TRAIN-fold score",
+    "n_splits": 5
+  },
+  "metrics": {
+    "balanced_accuracy": 0.9977,
+    "roc_auc": 1.0,
+    "rmse": 0.9075,
+    "mae": 0.3487,
+    "training_time_ms": 1777.16,
+    "inference_latency_ms": 0.0215,
+    "confusion_matrix": {
+      "tp": 781,
+      "tn": 4555,
+      "fp": 21,
+      "fn": 0
+    },
+    "pr_auc": 0.9999,
+    "brier": 0.0038,
+    "f1": 0.9867,
+    "recall": 1.0
+  },
+  "benchmark_event": {
+    "city": "Kanpur",
+    "date": "2019-06-15",
+    "raw_inputs": {
+      "Temp_C": 46.0,
+      "Humidity_pct": 12.0,
+      "Wind_m_s": 7.222,
+      "Vapor_Press_hPa": 12.05,
+      "Stagnation_Idx": 75.387,
+      "Loo_Reversal": 79.444
+    },
+    "shap_baseline": 43.77,
+    "shap_prediction": 89.276,
+    "shap_contributions": {
+      "Temp_C": 32.296,
+      "Humidity_pct": -0.415,
+      "Wind_m_s": -1.151,
+      "Vapor_Press_hPa": -0.974,
+      "Stagnation_Idx": 3.263,
+      "Loo_Reversal": 12.337,
+      "Cloud_pct": -0.158,
+      "Temp_Lag1": 0.007,
+      "Temp_Roll3": 0.3
+    },
+    "risk_tier": "Extreme Danger",
+    "policy_directive": "Emergency response; stop outdoor work; protect at-risk people"
+  },
+  "city_events": {
+    "Bengaluru": [
+      {
+        "kind": "peak_day",
+        "city": "Bengaluru",
+        "date": "2019-06-05",
+        "inputs": {
+          "Temp_C": 33.0,
+          "Humidity_pct": 40.0,
+          "Wind_m_s": 0.833,
+          "Vapor_Press_hPa": 20.048,
+          "Stagnation_Idx": 1178.571,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 52.0,
+          "Temp_Lag1": 33.0,
+          "Temp_Roll3": 32.333
+        },
+        "steadman_AT": 35.03,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 55.018,
+        "model_prediction": 55.018,
+        "shap_contributions": {
+          "Temp_C": 2.812,
+          "Humidity_pct": 0.042,
+          "Wind_m_s": 0.935,
+          "Vapor_Press_hPa": 0.4,
+          "Stagnation_Idx": 7.377,
+          "Loo_Reversal": -0.321,
+          "Cloud_pct": 0.003,
+          "Temp_Lag1": -0.0,
+          "Temp_Roll3": 0.0
+        },
+        "top3_positive": [
+          "Stagnation_Idx",
+          "Temp_C",
+          "Wind_m_s"
+        ],
+        "risk_tier_relative": "Extreme Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Limit strenuous outdoor work; open cooling shelters"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Bengaluru",
+        "date": "2019-09-23",
+        "inputs": {
+          "Temp_C": 28.0,
+          "Humidity_pct": 66.0,
+          "Wind_m_s": 2.5,
+          "Vapor_Press_hPa": 24.867,
+          "Stagnation_Idx": 0.0,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 62.0,
+          "Temp_Lag1": 26.0,
+          "Temp_Roll3": 27.333
+        },
+        "steadman_AT": 30.46,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 43.997,
+        "model_prediction": 43.997,
+        "shap_contributions": {
+          "Temp_C": -0.247,
+          "Humidity_pct": -0.03,
+          "Wind_m_s": 0.568,
+          "Vapor_Press_hPa": 3.181,
+          "Stagnation_Idx": -2.989,
+          "Loo_Reversal": -0.247,
+          "Cloud_pct": -0.001,
+          "Temp_Lag1": -0.001,
+          "Temp_Roll3": -0.007
+        },
+        "top3_positive": [
+          "Vapor_Press_hPa",
+          "Wind_m_s"
+        ],
+        "risk_tier_relative": "Caution",
+        "risk_tier_absolute_AT": "Caution",
+        "policy_directive": "Advise hydration; monitor vulnerable groups"
+      }
+    ],
+    "Bombay": [
+      {
+        "kind": "peak_day",
+        "city": "Bombay",
+        "date": "2018-10-05",
+        "inputs": {
+          "Temp_C": 33.0,
+          "Humidity_pct": 62.0,
+          "Wind_m_s": 2.222,
+          "Vapor_Press_hPa": 31.075,
+          "Stagnation_Idx": 734.211,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 20.0,
+          "Temp_Lag1": 32.0,
+          "Temp_Roll3": 32.333
+        },
+        "steadman_AT": 37.7,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 57.424,
+        "model_prediction": 57.424,
+        "shap_contributions": {
+          "Temp_C": 3.057,
+          "Humidity_pct": -0.102,
+          "Wind_m_s": 0.316,
+          "Vapor_Press_hPa": 4.772,
+          "Stagnation_Idx": 5.945,
+          "Loo_Reversal": -0.325,
+          "Cloud_pct": -0.0,
+          "Temp_Lag1": -0.0,
+          "Temp_Roll3": -0.008
+        },
+        "top3_positive": [
+          "Stagnation_Idx",
+          "Vapor_Press_hPa",
+          "Temp_C"
+        ],
+        "risk_tier_relative": "Extreme Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Limit strenuous outdoor work; open cooling shelters"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Bombay",
+        "date": "2018-06-03",
+        "inputs": {
+          "Temp_C": 32.0,
+          "Humidity_pct": 71.0,
+          "Wind_m_s": 3.611,
+          "Vapor_Press_hPa": 33.64,
+          "Stagnation_Idx": 408.144,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 23.0,
+          "Temp_Lag1": 32.0,
+          "Temp_Roll3": 32.0
+        },
+        "steadman_AT": 36.57,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 54.207,
+        "model_prediction": 54.207,
+        "shap_contributions": {
+          "Temp_C": 1.629,
+          "Humidity_pct": -0.08,
+          "Wind_m_s": -0.207,
+          "Vapor_Press_hPa": 5.502,
+          "Stagnation_Idx": 3.972,
+          "Loo_Reversal": -0.371,
+          "Cloud_pct": -0.0,
+          "Temp_Lag1": -0.0,
+          "Temp_Roll3": -0.009
+        },
+        "top3_positive": [
+          "Vapor_Press_hPa",
+          "Stagnation_Idx",
+          "Temp_C"
+        ],
+        "risk_tier_relative": "Extreme Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Limit strenuous outdoor work; open cooling shelters"
+      }
+    ],
+    "Delhi": [
+      {
+        "kind": "peak_day",
+        "city": "Delhi",
+        "date": "2019-06-10",
+        "inputs": {
+          "Temp_C": 50.0,
+          "Humidity_pct": 7.0,
+          "Wind_m_s": 3.611,
+          "Vapor_Press_hPa": 8.595,
+          "Stagnation_Idx": 94.311,
+          "Loo_Reversal": 54.167,
+          "Cloud_pct": 0.0,
+          "Temp_Lag1": 49.0,
+          "Temp_Roll3": 49.0
+        },
+        "steadman_AT": 46.31,
+        "imd_proxy_heatwave": true,
+        "shap_baseline": 43.77,
+        "shap_prediction": 85.377,
+        "model_prediction": 85.377,
+        "shap_contributions": {
+          "Temp_C": 32.619,
+          "Humidity_pct": -0.297,
+          "Wind_m_s": -0.2,
+          "Vapor_Press_hPa": -1.817,
+          "Stagnation_Idx": 3.49,
+          "Loo_Reversal": 7.527,
+          "Cloud_pct": 0.001,
+          "Temp_Lag1": 0.0,
+          "Temp_Roll3": 0.282
+        },
+        "top3_positive": [
+          "Temp_C",
+          "Loo_Reversal",
+          "Stagnation_Idx"
+        ],
+        "risk_tier_relative": "Extreme Danger",
+        "risk_tier_absolute_AT": "Danger",
+        "policy_directive": "Emergency response; stop outdoor work; protect at-risk people"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Delhi",
+        "date": "2018-09-01",
+        "inputs": {
+          "Temp_C": 30.0,
+          "Humidity_pct": 67.0,
+          "Wind_m_s": 0.556,
+          "Vapor_Press_hPa": 28.332,
+          "Stagnation_Idx": 1022.034,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 46.0,
+          "Temp_Lag1": 36.0,
+          "Temp_Roll3": 33.667
+        },
+        "steadman_AT": 34.96,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 54.956,
+        "model_prediction": 54.956,
+        "shap_contributions": {
+          "Temp_C": -0.267,
+          "Humidity_pct": 0.033,
+          "Wind_m_s": 1.331,
+          "Vapor_Press_hPa": 3.905,
+          "Stagnation_Idx": 6.471,
+          "Loo_Reversal": -0.278,
+          "Cloud_pct": -0.004,
+          "Temp_Lag1": 0.0,
+          "Temp_Roll3": -0.005
+        },
+        "top3_positive": [
+          "Stagnation_Idx",
+          "Vapor_Press_hPa",
+          "Wind_m_s"
+        ],
+        "risk_tier_relative": "Extreme Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Limit strenuous outdoor work; open cooling shelters"
+      }
+    ],
+    "Hyderabad": [
+      {
+        "kind": "peak_day",
+        "city": "Hyderabad",
+        "date": "2019-05-26",
+        "inputs": {
+          "Temp_C": 44.0,
+          "Humidity_pct": 12.0,
+          "Wind_m_s": 3.611,
+          "Vapor_Press_hPa": 10.873,
+          "Stagnation_Idx": 142.275,
+          "Loo_Reversal": 32.5,
+          "Cloud_pct": 2.0,
+          "Temp_Lag1": 43.0,
+          "Temp_Roll3": 42.333
+        },
+        "steadman_AT": 41.06,
+        "imd_proxy_heatwave": true,
+        "shap_baseline": 43.77,
+        "shap_prediction": 72.998,
+        "model_prediction": 72.998,
+        "shap_contributions": {
+          "Temp_C": 24.239,
+          "Humidity_pct": -0.139,
+          "Wind_m_s": -0.185,
+          "Vapor_Press_hPa": -1.245,
+          "Stagnation_Idx": 3.834,
+          "Loo_Reversal": 2.627,
+          "Cloud_pct": -0.002,
+          "Temp_Lag1": 0.0,
+          "Temp_Roll3": 0.098
+        },
+        "top3_positive": [
+          "Temp_C",
+          "Stagnation_Idx",
+          "Loo_Reversal"
+        ],
+        "risk_tier_relative": "Extreme Danger",
+        "risk_tier_absolute_AT": "Danger",
+        "policy_directive": "Emergency response; stop outdoor work; protect at-risk people"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Hyderabad",
+        "date": "2019-09-18",
+        "inputs": {
+          "Temp_C": 30.0,
+          "Humidity_pct": 71.0,
+          "Wind_m_s": 3.333,
+          "Vapor_Press_hPa": 30.024,
+          "Stagnation_Idx": 206.796,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 67.0,
+          "Temp_Lag1": 27.0,
+          "Temp_Roll3": 19.0
+        },
+        "steadman_AT": 33.57,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 49.368,
+        "model_prediction": 49.368,
+        "shap_contributions": {
+          "Temp_C": -0.455,
+          "Humidity_pct": -0.067,
+          "Wind_m_s": -0.059,
+          "Vapor_Press_hPa": 4.403,
+          "Stagnation_Idx": 2.115,
+          "Loo_Reversal": -0.298,
+          "Cloud_pct": -0.001,
+          "Temp_Lag1": -0.001,
+          "Temp_Roll3": -0.04
+        },
+        "top3_positive": [
+          "Vapor_Press_hPa",
+          "Stagnation_Idx"
+        ],
+        "risk_tier_relative": "Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Advise hydration; monitor vulnerable groups"
+      }
+    ],
+    "Jaipur": [
+      {
+        "kind": "peak_day",
+        "city": "Jaipur",
+        "date": "2019-06-02",
+        "inputs": {
+          "Temp_C": 46.0,
+          "Humidity_pct": 6.0,
+          "Wind_m_s": 6.944,
+          "Vapor_Press_hPa": 6.025,
+          "Stagnation_Idx": 39.18,
+          "Loo_Reversal": 76.389,
+          "Cloud_pct": 0.0,
+          "Temp_Lag1": 45.0,
+          "Temp_Roll3": 44.667
+        },
+        "steadman_AT": 39.13,
+        "imd_proxy_heatwave": true,
+        "shap_baseline": 43.77,
+        "shap_prediction": 84.671,
+        "model_prediction": 84.671,
+        "shap_contributions": {
+          "Temp_C": 31.503,
+          "Humidity_pct": 0.261,
+          "Wind_m_s": -0.728,
+          "Vapor_Press_hPa": -2.402,
+          "Stagnation_Idx": -0.511,
+          "Loo_Reversal": 12.387,
+          "Cloud_pct": 0.061,
+          "Temp_Lag1": 0.027,
+          "Temp_Roll3": 0.303
+        },
+        "top3_positive": [
+          "Temp_C",
+          "Loo_Reversal",
+          "Temp_Roll3"
+        ],
+        "risk_tier_relative": "Extreme Danger",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Emergency response; stop outdoor work; protect at-risk people"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Jaipur",
+        "date": "2018-07-21",
+        "inputs": {
+          "Temp_C": 32.0,
+          "Humidity_pct": 65.0,
+          "Wind_m_s": 1.111,
+          "Vapor_Press_hPa": 30.797,
+          "Stagnation_Idx": 1144.954,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 58.0,
+          "Temp_Lag1": 32.0,
+          "Temp_Roll3": 31.667
+        },
+        "steadman_AT": 37.39,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 58.513,
+        "model_prediction": 58.513,
+        "shap_contributions": {
+          "Temp_C": 2.126,
+          "Humidity_pct": -0.113,
+          "Wind_m_s": 0.823,
+          "Vapor_Press_hPa": 4.867,
+          "Stagnation_Idx": 7.306,
+          "Loo_Reversal": -0.26,
+          "Cloud_pct": -0.001,
+          "Temp_Lag1": -0.0,
+          "Temp_Roll3": -0.004
+        },
+        "top3_positive": [
+          "Stagnation_Idx",
+          "Vapor_Press_hPa",
+          "Temp_C"
+        ],
+        "risk_tier_relative": "Extreme Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Limit strenuous outdoor work; open cooling shelters"
+      }
+    ],
+    "Kanpur": [
+      {
+        "kind": "peak_day",
+        "city": "Kanpur",
+        "date": "2019-06-15",
+        "inputs": {
+          "Temp_C": 46.0,
+          "Humidity_pct": 12.0,
+          "Wind_m_s": 7.222,
+          "Vapor_Press_hPa": 12.05,
+          "Stagnation_Idx": 75.387,
+          "Loo_Reversal": 79.444,
+          "Cloud_pct": 13.0,
+          "Temp_Lag1": 44.0,
+          "Temp_Roll3": 45.0
+        },
+        "steadman_AT": 40.92,
+        "imd_proxy_heatwave": true,
+        "shap_baseline": 43.77,
+        "shap_prediction": 89.276,
+        "model_prediction": 89.276,
+        "shap_contributions": {
+          "Temp_C": 32.296,
+          "Humidity_pct": -0.415,
+          "Wind_m_s": -1.151,
+          "Vapor_Press_hPa": -0.974,
+          "Stagnation_Idx": 3.263,
+          "Loo_Reversal": 12.337,
+          "Cloud_pct": -0.158,
+          "Temp_Lag1": 0.007,
+          "Temp_Roll3": 0.3
+        },
+        "top3_positive": [
+          "Temp_C",
+          "Loo_Reversal",
+          "Stagnation_Idx"
+        ],
+        "risk_tier_relative": "Extreme Danger",
+        "risk_tier_absolute_AT": "Danger",
+        "policy_directive": "Emergency response; stop outdoor work; protect at-risk people"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Kanpur",
+        "date": "2018-08-27",
+        "inputs": {
+          "Temp_C": 32.0,
+          "Humidity_pct": 67.0,
+          "Wind_m_s": 1.944,
+          "Vapor_Press_hPa": 31.745,
+          "Stagnation_Idx": 699.13,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 33.0,
+          "Temp_Lag1": 30.0,
+          "Temp_Roll3": 29.333
+        },
+        "steadman_AT": 37.11,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 56.32,
+        "model_prediction": 56.32,
+        "shap_contributions": {
+          "Temp_C": 2.03,
+          "Humidity_pct": -0.115,
+          "Wind_m_s": 0.441,
+          "Vapor_Press_hPa": 5.023,
+          "Stagnation_Idx": 5.487,
+          "Loo_Reversal": -0.309,
+          "Cloud_pct": 0.001,
+          "Temp_Lag1": -0.001,
+          "Temp_Roll3": -0.008
+        },
+        "top3_positive": [
+          "Stagnation_Idx",
+          "Vapor_Press_hPa",
+          "Temp_C"
+        ],
+        "risk_tier_relative": "Extreme Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Limit strenuous outdoor work; open cooling shelters"
+      }
+    ],
+    "Nagpur": [
+      {
+        "kind": "peak_day",
+        "city": "Nagpur",
+        "date": "2019-06-06",
+        "inputs": {
+          "Temp_C": 47.0,
+          "Humidity_pct": 8.0,
+          "Wind_m_s": 5.278,
+          "Vapor_Press_hPa": 8.452,
+          "Stagnation_Idx": 69.917,
+          "Loo_Reversal": 63.333,
+          "Cloud_pct": 7.0,
+          "Temp_Lag1": 46.0,
+          "Temp_Roll3": 46.333
+        },
+        "steadman_AT": 42.09,
+        "imd_proxy_heatwave": true,
+        "shap_baseline": 43.77,
+        "shap_prediction": 84.834,
+        "model_prediction": 84.834,
+        "shap_contributions": {
+          "Temp_C": 31.925,
+          "Humidity_pct": -0.344,
+          "Wind_m_s": -0.771,
+          "Vapor_Press_hPa": -1.949,
+          "Stagnation_Idx": 3.047,
+          "Loo_Reversal": 8.887,
+          "Cloud_pct": -0.02,
+          "Temp_Lag1": 0.0,
+          "Temp_Roll3": 0.288
+        },
+        "top3_positive": [
+          "Temp_C",
+          "Loo_Reversal",
+          "Stagnation_Idx"
+        ],
+        "risk_tier_relative": "Extreme Danger",
+        "risk_tier_absolute_AT": "Danger",
+        "policy_directive": "Emergency response; stop outdoor work; protect at-risk people"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Nagpur",
+        "date": "2019-09-23",
+        "inputs": {
+          "Temp_C": 31.0,
+          "Humidity_pct": 71.0,
+          "Wind_m_s": 1.111,
+          "Vapor_Press_hPa": 31.787,
+          "Stagnation_Idx": 908.67,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 66.0,
+          "Temp_Lag1": 30.0,
+          "Temp_Roll3": 30.333
+        },
+        "steadman_AT": 36.71,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 56.782,
+        "model_prediction": 56.782,
+        "shap_contributions": {
+          "Temp_C": 1.103,
+          "Humidity_pct": -0.087,
+          "Wind_m_s": 0.849,
+          "Vapor_Press_hPa": 5.235,
+          "Stagnation_Idx": 6.18,
+          "Loo_Reversal": -0.264,
+          "Cloud_pct": -0.001,
+          "Temp_Lag1": -0.0,
+          "Temp_Roll3": -0.003
+        },
+        "top3_positive": [
+          "Stagnation_Idx",
+          "Vapor_Press_hPa",
+          "Temp_C"
+        ],
+        "risk_tier_relative": "Extreme Caution",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Limit strenuous outdoor work; open cooling shelters"
+      }
+    ],
+    "Pune": [
+      {
+        "kind": "peak_day",
+        "city": "Pune",
+        "date": "2019-04-28",
+        "inputs": {
+          "Temp_C": 42.0,
+          "Humidity_pct": 8.0,
+          "Wind_m_s": 5.833,
+          "Vapor_Press_hPa": 6.532,
+          "Stagnation_Idx": 56.629,
+          "Loo_Reversal": 40.833,
+          "Cloud_pct": 0.0,
+          "Temp_Lag1": 41.0,
+          "Temp_Roll3": 41.333
+        },
+        "steadman_AT": 36.07,
+        "imd_proxy_heatwave": true,
+        "shap_baseline": 43.77,
+        "shap_prediction": 69.61,
+        "model_prediction": 69.61,
+        "shap_contributions": {
+          "Temp_C": 22.765,
+          "Humidity_pct": -0.306,
+          "Wind_m_s": -0.771,
+          "Vapor_Press_hPa": -2.639,
+          "Stagnation_Idx": 2.226,
+          "Loo_Reversal": 4.52,
+          "Cloud_pct": -0.0,
+          "Temp_Lag1": 0.0,
+          "Temp_Roll3": 0.043
+        },
+        "top3_positive": [
+          "Temp_C",
+          "Loo_Reversal",
+          "Stagnation_Idx"
+        ],
+        "risk_tier_relative": "Extreme Danger",
+        "risk_tier_absolute_AT": "Extreme Caution",
+        "policy_directive": "Emergency response; stop outdoor work; protect at-risk people"
+      },
+      {
+        "kind": "monsoon_humid_day",
+        "city": "Pune",
+        "date": "2019-07-20",
+        "inputs": {
+          "Temp_C": 29.0,
+          "Humidity_pct": 67.0,
+          "Wind_m_s": 2.778,
+          "Vapor_Press_hPa": 26.749,
+          "Stagnation_Idx": 112.529,
+          "Loo_Reversal": 0.0,
+          "Cloud_pct": 75.0,
+          "Temp_Lag1": 29.0,
+          "Temp_Roll3": 29.0
+        },
+        "steadman_AT": 31.88,
+        "imd_proxy_heatwave": false,
+        "shap_baseline": 43.77,
+        "shap_prediction": 47.202,
+        "model_prediction": 47.202,
+        "shap_contributions": {
+          "Temp_C": -1.359,
+          "Humidity_pct": 0.005,
+          "Wind_m_s": 0.302,
+          "Vapor_Press_hPa": 3.897,
+          "Stagnation_Idx": 0.874,
+          "Loo_Reversal": -0.276,
+          "Cloud_pct": -0.001,
+          "Temp_Lag1": -0.001,
+          "Temp_Roll3": -0.008
+        },
+        "top3_positive": [
+          "Vapor_Press_hPa",
+          "Stagnation_Idx",
+          "Wind_m_s"
+        ],
+        "risk_tier_relative": "Caution",
+        "risk_tier_absolute_AT": "Caution",
+        "policy_directive": "Advise hydration; monitor vulnerable groups"
+      }
+    ]
+  },
+  "global_mean_abs_shap": {
+    "Temp_C": 5.701,
+    "Stagnation_Idx": 2.874,
+    "Vapor_Press_hPa": 2.502,
+    "Wind_m_s": 0.768,
+    "Loo_Reversal": 0.538,
+    "Humidity_pct": 0.06,
+    "Temp_Roll3": 0.021,
+    "Cloud_pct": 0.003,
+    "Temp_Lag1": 0.001
+  },
+  "raw_vs_physics_shap_total": {
+    "raw_T_RH_v": 6.529,
+    "physics_e_stag_loo": 5.914
+  },
+  "additivity_max_abs_error": 7.6e-05,
+  "monotonic_sweep": {
+    "all_pass": true,
+    "worst_step": 0.0,
+    "combos": [
+      {
+        "RH": 20,
+        "wind_m_s": 0.5,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 20,
+        "wind_m_s": 2.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 20,
+        "wind_m_s": 5.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 40,
+        "wind_m_s": 0.5,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 40,
+        "wind_m_s": 2.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 40,
+        "wind_m_s": 5.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 60,
+        "wind_m_s": 0.5,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 60,
+        "wind_m_s": 2.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 60,
+        "wind_m_s": 5.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 80,
+        "wind_m_s": 0.5,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 80,
+        "wind_m_s": 2.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      },
+      {
+        "RH": 80,
+        "wind_m_s": 5.0,
+        "score_monotonic": true,
+        "worst_score_step": 0.0,
+        "prob_monotonic": true,
+        "worst_prob_step": 0.0
+      }
+    ]
+  },
+  "per_fold_metrics": [
+    {
+      "label_threshold_score": 62.738,
+      "balanced_accuracy": 0.9934,
+      "roc_auc": 0.9997,
+      "pr_auc": 0.9956,
+      "brier": 0.0056,
+      "f1": 0.9475,
+      "recall": 0.9948,
+      "rmse": 0.488,
+      "mae": 0.3269,
+      "tp": 379,
+      "tn": 4936,
+      "fp": 40,
+      "fn": 2,
+      "training_time_ms": 1006.13,
+      "inference_latency_ms": 0.0215,
+      "n_test": 5357,
+      "positive_rate_test": 0.0711,
+      "imd_proxy_positives": 47,
+      "imd_auc_of_prob": 0.9882,
+      "imd_auc_of_score": 0.9916,
+      "imd_recall_at_alert": 1.0,
+      "fold": 1,
+      "train_until": "2010-11-01",
+      "test_from": "2010-11-01",
+      "test_to": "2012-09-01"
+    },
+    {
+      "label_threshold_score": 61.047,
+      "balanced_accuracy": 0.9957,
+      "roc_auc": 0.9997,
+      "pr_auc": 0.9971,
+      "brier": 0.0052,
+      "f1": 0.966,
+      "recall": 0.9978,
+      "rmse": 0.5133,
+      "mae": 0.3311,
+      "tp": 455,
+      "tn": 4870,
+      "fp": 31,
+      "fn": 1,
+      "training_time_ms": 1050.19,
+      "inference_latency_ms": 0.0211,
+      "n_test": 5357,
+      "positive_rate_test": 0.0851,
+      "imd_proxy_positives": 70,
+      "imd_auc_of_prob": 0.9826,
+      "imd_auc_of_score": 0.9884,
+      "imd_recall_at_alert": 1.0,
+      "fold": 2,
+      "train_until": "2012-09-01",
+      "test_from": "2012-09-01",
+      "test_to": "2014-07-03"
+    },
+    {
+      "label_threshold_score": 60.57,
+      "balanced_accuracy": 0.9972,
+      "roc_auc": 0.9999,
+      "pr_auc": 0.9982,
+      "brier": 0.0039,
+      "f1": 0.9581,
+      "recall": 1.0,
+      "rmse": 0.6096,
+      "mae": 0.3232,
+      "tp": 320,
+      "tn": 5009,
+      "fp": 28,
+      "fn": 0,
+      "training_time_ms": 1239.33,
+      "inference_latency_ms": 0.0203,
+      "n_test": 5357,
+      "positive_rate_test": 0.0597,
+      "imd_proxy_positives": 38,
+      "imd_auc_of_prob": 0.9876,
+      "imd_auc_of_score": 0.9901,
+      "imd_recall_at_alert": 1.0,
+      "fold": 3,
+      "train_until": "2014-07-03",
+      "test_from": "2014-07-03",
+      "test_to": "2016-05-02"
+    },
+    {
+      "label_threshold_score": 59.441,
+      "balanced_accuracy": 0.9939,
+      "roc_auc": 0.9999,
+      "pr_auc": 0.9989,
+      "brier": 0.0051,
+      "f1": 0.9685,
+      "recall": 0.9943,
+      "rmse": 0.3717,
+      "mae": 0.2632,
+      "tp": 523,
+      "tn": 4800,
+      "fp": 31,
+      "fn": 3,
+      "training_time_ms": 1450.65,
+      "inference_latency_ms": 0.0214,
+      "n_test": 5357,
+      "positive_rate_test": 0.0982,
+      "imd_proxy_positives": 54,
+      "imd_auc_of_prob": 0.9675,
+      "imd_auc_of_score": 0.9734,
+      "imd_recall_at_alert": 0.9259,
+      "fold": 4,
+      "train_until": "2016-05-02",
+      "test_from": "2016-05-02",
+      "test_to": "2018-03-03"
+    },
+    {
+      "label_threshold_score": 59.429,
+      "balanced_accuracy": 0.9977,
+      "roc_auc": 1.0,
+      "pr_auc": 0.9999,
+      "brier": 0.0038,
+      "f1": 0.9867,
+      "recall": 1.0,
+      "rmse": 0.9075,
+      "mae": 0.3487,
+      "tp": 781,
+      "tn": 4555,
+      "fp": 21,
+      "fn": 0,
+      "training_time_ms": 1777.16,
+      "inference_latency_ms": 0.0215,
+      "n_test": 5357,
+      "positive_rate_test": 0.1458,
+      "imd_proxy_positives": 188,
+      "imd_auc_of_prob": 0.9728,
+      "imd_auc_of_score": 0.9788,
+      "imd_recall_at_alert": 0.984,
+      "fold": 5,
+      "train_until": "2018-03-03",
+      "test_from": "2018-03-03",
+      "test_to": "2020-01-01"
+    }
+  ],
+  "leakage_ablation": {
+    "Temp_C_only_auc": 0.9879,
+    "raw_T_RH_wind_only_auc": 1.0,
+    "full_features_auc": 1.0
+  },
+  "tier_thresholds_score_relative": [
+    42.9,
+    50.52,
+    59.43,
+    68.11
+  ],
+  "tier_thresholds_AT_absolute_C": [
+    26.7,
+    32.2,
+    39.4,
+    51.7
+  ]
+}
