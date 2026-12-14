@@ -1,5 +1,11 @@
 node_modules/
 dist/
+build/
 *.tsbuildinfo
 .env
 .env.local
+.env.*
+*.log
+*.xlsx
+Thumbs.db
+.DS_Store
