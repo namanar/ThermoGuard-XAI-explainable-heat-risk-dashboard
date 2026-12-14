@@ -121,14 +121,14 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
     >
       {/* Header */}
       <div className="mb-4">
-        <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-[#F7F8F8] mb-2">
+        <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-ink mb-2">
           Last-Mile MUN Policy Situation Room
         </h3>
         <div className="flex items-center gap-3">
-          <span className="text-[13px] text-[#D0D6E0]">
+          <span className="text-[13px] text-ink-muted">
             Actionable directives for <span className="font-semibold" style={{ color: tierColor }}>{tierLabel}</span>
           </span>
-          <span className="text-[11px] font-mono tabular-nums text-[#8A8F98]">
+          <span className="text-[11px] font-mono tabular-nums text-ink-muted">
             WBGT: {WBGT.toFixed(2)}
           </span>
         </div>
@@ -159,14 +159,14 @@ export function PolicySituationRoom({ simulationData }: PolicySituationRoomProps
                 className="flex-shrink-0 w-1.5 h-1.5 rounded-full mt-2"
                 style={{ backgroundColor: tierColor }}
               ></div>
-              <span className="text-[#F7F8F8]">{action}</span>
+              <span className="text-ink">{action}</span>
             </div>
           ))}
         </div>
       </div>
       
       {/* Footer timestamp */}
-      <div className="mt-4 pt-3 border-t border-[#222634] text-[11px] text-[#62666D]">
+      <div className="mt-4 pt-3 border-t border-border text-[11px] text-ink-muted">
         {mode === 'kaggle' ? 'Real ML Model Output' : 'Physics Simulation Mode'} | TimeSeriesSplit: Zero Temporal Leakage
       </div>
     </div>

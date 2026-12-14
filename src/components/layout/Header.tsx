@@ -8,6 +8,7 @@
  */
 
 import { CityEventSelector } from './CityEventSelector';
+import type { KaggleArtifact } from '../../types/kaggle';
 
 interface HeaderProps {
   onPresetSelect?: (presetName: string) => void;
@@ -16,6 +17,7 @@ interface HeaderProps {
   selectedEventIndex?: number;
   cityEvents?: Array<{ kind?: string; city: string; date: string }>;
   onCityEventSelect?: (city: string, eventIndex: number) => void;
+  artifact?: KaggleArtifact | null;
 }
 
 export function Header({ 
@@ -25,7 +27,11 @@ export function Header({
   selectedEventIndex = 0,
   cityEvents = [],
   onCityEventSelect,
+  artifact,
 }: HeaderProps) {
+  const nSplits = artifact?.config?.n_splits ?? 5;
+  const allPass = artifact?.monotonic_sweep?.all_pass ?? false;
+  const nCombos = artifact?.monotonic_sweep?.combos?.length ?? 0;
   const presets = [
     { name: 'Monsoon Stagnation Trap', params: '34.5°C, 82% RH, 0.3 m/s' },
     { name: 'Dry Loo Convective Blast', params: '44.2°C, 18% RH, 6.4 m/s' },
@@ -51,12 +57,12 @@ export function Header({
         )}
       </div>
 
-      {/* Center: Model Guardrail Pills */}
+      {/* Center: Model Guardrail Pills (data-driven) */}
       <div className="flex items-center gap-2">
-        <GuardrailPill>TimeSeriesSplit ✓</GuardrailPill>
-        <GuardrailPill>5× False-Neg Penalty</GuardrailPill>
-        <GuardrailPill>Monotonic dRisk/dT ≥ 0</GuardrailPill>
-        <GuardrailPill>20-Seed Ensemble</GuardrailPill>
+        <GuardrailPill>TimeSeriesSplit x{nSplits}</GuardrailPill>
+        <GuardrailPill>5x False-Neg Penalty</GuardrailPill>
+        <GuardrailPill>Monotonic dRisk/dT &gt;= 0: {allPass ? 'PASS' : 'FAIL'} ({nCombos})</GuardrailPill>
+        <GuardrailPill>XGBoost + LightGBM 0.5/0.5</GuardrailPill>
       </div>
 
       {/* Right: Preset Buttons (Physics Mode) */}

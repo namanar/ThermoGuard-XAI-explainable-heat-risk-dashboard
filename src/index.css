@@ -1,21 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-[#090A0F] text-ink font-sans antialiased;
-    font-feature-settings: 'tnum' 1; /* Enable tabular numerals globally */
+  :root {
+    --canvas: #0B1C26;
+    --surface: #102B3A;
+    --surface-2: #14394D;
+    --border: #24506A;
+    --text: #F5EEDD;
+    --text-muted: #A9BDC8;
+    --accent: #84B3CE;
+    --accent-deep: #16587B;
+    /* Tier colors */
+    --tier-1: #84B3CE;
+    --tier-2: #E6C873;
+    --tier-3: #EE9B47;
+    --tier-4: #EE7050;
+    --tier-5: #F2566A;
   }
-  
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: 'tnum' 1;
+  }
+
   .font-mono {
     font-feature-settings: 'tnum' 1;
     font-variant-numeric: tabular-nums;
   }
-  
-  /* Enforce tabular numerals on all numeric displays */
+
   input[type="number"],
   .numeric-display {
     font-feature-settings: 'tnum' 1;
@@ -23,13 +37,12 @@
   }
 }
 
-/* Custom slider thumb styles for 60fps smooth hardware-instrument feel */
 .slider-thumb::-webkit-slider-thumb {
   appearance: none;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #F7F8F8;
+  background: #F5EEDD;
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: transform 0.1s ease;
@@ -47,7 +60,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #F7F8F8;
+  background: #F5EEDD;
   cursor: pointer;
   border: none;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);

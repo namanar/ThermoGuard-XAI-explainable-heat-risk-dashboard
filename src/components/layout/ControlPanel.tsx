@@ -216,7 +216,7 @@ function PhysicsBadge({ label, value, unit, digits, highlight = false }: Physics
  *   width: 16px;
  *   height: 16px;
  *   border-radius: 50%;
- *   background: #F7F8F8;
+ *   background: #F5EEDD;
  *   cursor: pointer;
  *   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
  * }
@@ -225,7 +225,7 @@ function PhysicsBadge({ label, value, unit, digits, highlight = false }: Physics
  *   width: 16px;
  *   height: 16px;
  *   border-radius: 50%;
- *   background: #F7F8F8;
+ *   background: #F5EEDD;
  *   cursor: pointer;
  *   border: none;
  *   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);

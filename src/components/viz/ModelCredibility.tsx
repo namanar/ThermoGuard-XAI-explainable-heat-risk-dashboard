@@ -141,8 +141,8 @@ export function ModelCredibility({ artifact }: ModelCredibilityProps) {
             <span
               className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${
                 monotonic_sweep.all_pass
-                  ? 'bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/40'
-                  : 'bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/40'
+                  ? 'bg-risk-1/15 text-risk-1 border border-risk-1/40'
+                  : 'bg-risk-4/15 text-risk-4 border border-risk-4/40'
               }`}
             >
               {monotonic_sweep.all_pass ? '✓' : '✗'} Monotonic: {monotonic_sweep.all_pass ? 'PASS' : 'FAIL'}
@@ -169,11 +169,11 @@ export function ModelCredibility({ artifact }: ModelCredibilityProps) {
                     <tr key={i} className="border-b border-hairline-muted text-ink-muted">
                       <td className="py-1 px-1">{c.RH}</td>
                       <td className="py-1 px-1">{fmt(c.wind_m_s, 1)}</td>
-                      <td className={`py-1 px-1 text-right ${c.score_monotonic ? 'text-[#10B981]' : 'text-[#EF4444]'}`}>
+                      <td className={`py-1 px-1 text-right ${c.score_monotonic ? 'text-risk-1' : 'text-risk-4'}`}>
                         {c.score_monotonic ? '✓' : '✗'}
                       </td>
                       <td className="py-1 px-1 text-right">{fmt(c.worst_score_step, 3)}</td>
-                      <td className={`py-1 px-1 text-right ${c.prob_monotonic ? 'text-[#10B981]' : 'text-[#EF4444]'}`}>
+                      <td className={`py-1 px-1 text-right ${c.prob_monotonic ? 'text-risk-1' : 'text-risk-4'}`}>
                         {c.prob_monotonic ? '✓' : '✗'}
                       </td>
                       <td className="py-1 px-1 text-right">{fmt(c.worst_prob_step, 3)}</td>
@@ -195,17 +195,17 @@ export function ModelCredibility({ artifact }: ModelCredibilityProps) {
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={globalShap} layout="vertical" margin={{ left: 20, right: 30, top: 0, bottom: 0 }}>
-                  <XAxis type="number" tick={{ fill: '#8A8F98', fontSize: 10 }} />
+                  <XAxis type="number" tick={{ fill: '#A9BDC8', fontSize: 10 }} />
                   <YAxis
                     type="category"
                     dataKey="feature"
                     width={110}
-                    tick={{ fill: '#D0D6E0', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' }}
+                    tick={{ fill: '#A9BDC8', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' }}
                   />
                   <Tooltip
                     contentStyle={{
-                      background: '#11131A',
-                      border: '1px solid #222634',
+                      background: '#102B3A',
+                      border: '1px solid #24506A',
                       borderRadius: 6,
                       fontSize: 12,
                       fontFamily: 'JetBrains Mono, monospace',
@@ -214,7 +214,7 @@ export function ModelCredibility({ artifact }: ModelCredibilityProps) {
                   />
                   <Bar dataKey="value" radius={[0, 4, 4, 0]}>
                     {globalShap.map((_, i) => (
-                      <Cell key={i} fill={i === 0 ? '#EF4444' : '#F59E0B'} />
+                      <Cell key={i} fill={i === 0 ? '#EE7050' : '#E6C873'} />
                     ))}
                   </Bar>
                 </BarChart>

@@ -30,7 +30,7 @@ function App() {
   } = simulationData;
 
   return (
-    <div className="min-h-screen bg-[#090A0F] text-[#F7F8F8]">
+    <div className="min-h-screen bg-canvas text-ink">
       <Header 
         onPresetSelect={loadPreset}
         cities={cities}
@@ -38,6 +38,7 @@ function App() {
         selectedEventIndex={selectedEventIndex}
         cityEvents={cityEvents}
         onCityEventSelect={selectCityEvent}
+        artifact={artifact}
       />
       
       <main className="container mx-auto px-6 py-8 space-y-6">

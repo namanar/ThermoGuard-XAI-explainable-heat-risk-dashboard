@@ -7,37 +7,42 @@ export default {
   theme: {
     extend: {
       colors: {
-        // NOAA/ECMWF Industrial Scientific Telemetry Palette
-        canvas: '#090A0F',           // Void-black canvas (not Linear #010102)
+        // ThermoGuard-XAI palette (derived from colors.jpeg: Merino #F5EEDD, Rock Blue #84B3CE, Venice Blue #16587B)
+        canvas: 'var(--canvas)',
         surface: {
-          1: '#11131A',              // Elevated slate panel
-          2: '#1A1D26',              // Secondary surface
-          3: '#222634',              // Tertiary surface
+          DEFAULT: 'var(--surface)',
+          1: 'var(--surface)',
+          2: 'var(--surface-2)',
+        },
+        border: {
+          DEFAULT: 'var(--border)',
+          strong: 'var(--border)',
+          muted: 'var(--surface-2)',
         },
         hairline: {
-          DEFAULT: '#222634',        // 1px crisp borders
-          strong: '#2A2E3C',
-          muted: '#1A1D26',
+          DEFAULT: 'var(--border)',
+          strong: 'var(--border)',
+          muted: 'var(--surface-2)',
         },
         ink: {
-          DEFAULT: '#F7F8F8',        // Primary text
-          muted: '#D0D6E0',          // Secondary text
-          subtle: '#8A8F98',         // Tertiary text
-          tertiary: '#62666D',       // Quaternary text
+          DEFAULT: 'var(--text)',
+          muted: 'var(--text-muted)',
+          subtle: 'var(--text-muted)',
+          tertiary: 'var(--text-muted)',
         },
-        // 5-Tier WBGT Risk Palette (Scientific Telemetry)
-        risk: {
-          1: '#10B981',              // Tier 1: Safe
-          2: '#F59E0B',              // Tier 2: Caution
-          3: '#F97316',              // Tier 3: Extreme Caution
-          4: '#EF4444',              // Tier 4: Danger
-          5: '#F43F5E',              // Tier 5: Extreme Deadly (Stagnation/Loo)
-        },
-        // Accent for interactive elements (muted lavender, not Linear's bright #5e6ad2)
         accent: {
-          DEFAULT: '#7A7FAD',
-          hover: '#9197C2',
-          focus: '#6B71A0',
+          DEFAULT: 'var(--accent)',
+          deep: 'var(--accent-deep)',
+          hover: 'var(--accent)',
+          focus: 'var(--accent)',
+        },
+        // 5-Tier Heat-Risk Palette (palette extended with 4 harmonized warm hues)
+        risk: {
+          1: '#84B3CE',   // Normal
+          2: '#E6C873',   // Caution
+          3: '#EE9B47',   // Extreme Caution
+          4: '#EE7050',   // Danger
+          5: '#F2566A',   // Extreme Danger
         },
       },
       fontFamily: {

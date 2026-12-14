@@ -18,9 +18,25 @@
 import { useState, useMemo } from 'react';
 import { type ThermalInputs, computeThermalPhysics, type PhysicsOutput } from '../engine/thermalPhysics';
 import { propagateUncertainty, type UncertaintyOutput } from '../engine/uncertainty';
-import modelArtifacts from '../data/model_artifacts.json';
-import kaggleArtifact from '../data/kaggle_artifact.json';
+import kaggleArtifactRaw from '../data/kaggle_artifact.json';
+import { validateKaggleArtifact } from '../engine/dataLoader';
 import type { KaggleArtifact, CityEvent } from '../types/kaggle';
+
+// Validate at module load; fail loudly if invalid
+const _validation = validateKaggleArtifact(kaggleArtifactRaw);
+if (!_validation.ok) {
+  // eslint-disable-next-line no-console
+  console.error('kaggle_artifact validation errors:', _validation.errors);
+}
+const kaggleArtifact = (_validation.data ?? kaggleArtifactRaw) as unknown as KaggleArtifact;
+
+// Physics-mode scenario presets (scenario inputs only; not model data)
+const PHYSICS_PRESETS = [
+  { name: 'Monsoon Stagnation Trap', description: 'High humidity + near-zero wind creates lethal heat trap despite moderate temperature', T: 34.5, RH: 82, v: 0.3 },
+  { name: 'Dry Loo Convective Blast', description: 'Extreme temperature + high wind reversal causes convective heating', T: 44.2, RH: 18, v: 6.4 },
+  { name: '2021 Córdoba Compound Heatwave', description: 'Compound extreme: high temp + moderate humidity + low wind', T: 38.7, RH: 55, v: 1.8 },
+  { name: 'Safe Baseline', description: 'Comfortable conditions', T: 26, RH: 45, v: 3.0 },
+];
 
 export type SHAPContributions = Record<string, number>;
 
@@ -217,7 +233,7 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
     } else {
       // Physics simulation mode (original behavior)
       const physics = computeThermalPhysics(inputs);
-      const baseline = modelArtifacts.baseline;
+      const baseline = kaggleArtifact.benchmark_event?.shap_baseline ?? 43.77;
       const shap = computeSHAPContributions(inputs, physics, baseline);
       const uncertainty = propagateUncertainty(inputs);
       const anomaly = detectAnomaly(inputs, physics, baseline);
@@ -244,7 +260,7 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
   
   // Load preset scenario (switches to physics mode)
   const loadPreset = (presetName: string) => {
-    const preset = modelArtifacts.presets.find(p => p.name === presetName);
+    const preset = PHYSICS_PRESETS.find(p => p.name === presetName);
     if (preset) {
       setMode('physics');
       setInputs({ T: preset.T, RH: preset.RH, v: preset.v });
@@ -269,7 +285,7 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
     updateInputs,
     loadPreset,
     selectCityEvent,
-    presets: modelArtifacts.presets,
+    presets: PHYSICS_PRESETS,
     cities,
     cityEvents,
     selectedCity,
@@ -283,11 +299,11 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
  */
 export function getRiskColor(tier: 1 | 2 | 3 | 4 | 5): string {
   const colors: Record<1 | 2 | 3 | 4 | 5, string> = {
-    1: '#10B981', // Safe
-    2: '#F59E0B', // Caution
-    3: '#F97316', // Extreme Caution
-    4: '#EF4444', // Danger
-    5: '#F43F5E', // Extreme Deadly
+    1: '#84B3CE', // Normal
+    2: '#E6C873', // Caution
+    3: '#EE9B47', // Extreme Caution
+    4: '#EE7050', // Danger
+    5: '#F2566A', // Extreme Danger
   };
   return colors[tier];
 }

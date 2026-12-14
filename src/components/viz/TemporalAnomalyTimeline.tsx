@@ -77,15 +77,15 @@ export function TemporalAnomalyTimeline({ simulationData }: TemporalAnomalyTimel
     const data = payload[0].payload;
     
     return (
-      <div className="bg-[#11131A] border border-[#222634] rounded-md px-3 py-2">
-        <p className="text-[13px] text-[#F7F8F8] mb-1">
+      <div className="bg-surface border border-border rounded-md px-3 py-2">
+        <p className="text-[13px] text-ink mb-1">
           Day {data.day}
         </p>
-        <p className="text-[13px] text-[#F7F8F8]">
+        <p className="text-[13px] text-ink">
           Anomaly: <span className="font-mono tabular-nums">{data.anomaly.toFixed(2)}</span>
         </p>
         {data.lower !== undefined && (
-          <p className="text-[11px] text-[#8A8F98] mt-1">
+          <p className="text-[11px] text-ink-muted mt-1">
             95% CI: [{data.lower.toFixed(1)}, {data.upper.toFixed(1)}]
           </p>
         )}
@@ -94,12 +94,12 @@ export function TemporalAnomalyTimeline({ simulationData }: TemporalAnomalyTimel
   };
   
   return (
-    <div className="bg-[#11131A] border border-[#222634] rounded-lg p-6 h-[280px] flex flex-col">
+    <div className="bg-surface border border-border rounded-lg p-6 h-[280px] flex flex-col">
       <div className="mb-4">
-        <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-[#F7F8F8] mb-2">
+        <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-ink mb-2">
           Temporal Anomaly Horizon (t ≤ t₀ vs t {'>'} t₀)
         </h3>
-        <p className="text-[13px] text-[#D0D6E0]">
+        <p className="text-[13px] text-ink-muted">
           14-day timeline with 20-member epistemic uncertainty fan
         </p>
       </div>
@@ -109,27 +109,27 @@ export function TemporalAnomalyTimeline({ simulationData }: TemporalAnomalyTimel
         <div className="flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={allData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#222634" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#24506A" />
               <XAxis
                 dataKey="day"
-                stroke="#8A8F98"
-                tick={{ fill: '#D0D6E0', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}
-                label={{ value: 'Day', position: 'insideBottom', fill: '#F7F8F8', fontSize: 12, offset: -5 }}
+                stroke="#A9BDC8"
+                tick={{ fill: '#A9BDC8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}
+                label={{ value: 'Day', position: 'insideBottom', fill: '#F5EEDD', fontSize: 12, offset: -5 }}
               />
               <YAxis
-                stroke="#8A8F98"
-                tick={{ fill: '#D0D6E0', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}
-                label={{ value: 'Anomaly Score', angle: -90, position: 'insideLeft', fill: '#F7F8F8', fontSize: 12 }}
+                stroke="#A9BDC8"
+                tick={{ fill: '#A9BDC8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 }}
+                label={{ value: 'Anomaly Score', angle: -90, position: 'insideLeft', fill: '#F5EEDD', fontSize: 12 }}
               />
               <Tooltip content={<CustomTooltip />} />
               
               {/* Present marker at t = t₀ (day 7) */}
               <ReferenceLine
                 x={7}
-                stroke="#FFFFFF"
+                stroke="#F5EEDD"
                 strokeDasharray="5 5"
                 strokeWidth={2}
-                label={{ value: 't₀', position: 'top', fill: '#FFFFFF', fontSize: 12 }}
+                label={{ value: 't₀', position: 'top', fill: '#F5EEDD', fontSize: 12 }}
               />
               
               {/* Future uncertainty band (epistemic fan) */}
@@ -153,9 +153,9 @@ export function TemporalAnomalyTimeline({ simulationData }: TemporalAnomalyTimel
                 data={historicalData}
                 type="monotone"
                 dataKey="anomaly"
-                stroke="#F7F8F8"
+                stroke="#F5EEDD"
                 strokeWidth={2}
-                dot={{ fill: '#F7F8F8', r: 3 }}
+                dot={{ fill: '#F5EEDD', r: 3 }}
                 animationDuration={300}
               />
               
@@ -164,10 +164,10 @@ export function TemporalAnomalyTimeline({ simulationData }: TemporalAnomalyTimel
                 data={futureData}
                 type="monotone"
                 dataKey="anomaly"
-                stroke="#EF4444"
+                stroke="#EE7050"
                 strokeWidth={2}
                 strokeDasharray="5 5"
-                dot={{ fill: '#EF4444', r: 3 }}
+                dot={{ fill: '#EE7050', r: 3 }}
                 animationDuration={300}
               />
             </LineChart>
@@ -175,27 +175,27 @@ export function TemporalAnomalyTimeline({ simulationData }: TemporalAnomalyTimel
         </div>
         
         {/* Present badge (t = t₀) */}
-        <div className="w-48 bg-[#1A1D26] border-2 border-[#EF4444] rounded-lg p-4 flex flex-col justify-center">
+        <div className="w-48 bg-surface-2 border-2 border-risk-4 rounded-lg p-4 flex flex-col justify-center">
           <div className="text-center mb-3">
-            <div className="text-[11px] text-[#8A8F98] uppercase tracking-wider mb-1">
+            <div className="text-[11px] text-ink-muted uppercase tracking-wider mb-1">
               Present (t = t₀)
             </div>
-            <div className="text-[32px] font-mono tabular-nums text-[#F7F8F8] font-bold">
+            <div className="text-[32px] font-mono tabular-nums text-ink font-bold">
               {anomaly.score.toFixed(2)}
             </div>
-            <div className="text-[11px] text-[#D0D6E0]">Anomaly Score</div>
+            <div className="text-[11px] text-ink-muted">Anomaly Score</div>
           </div>
           
           <div className="space-y-2 text-[12px]">
             <div className="flex justify-between">
-              <span className="text-[#8A8F98]">Intensity:</span>
-              <span className="text-[#F7F8F8] font-medium">
+              <span className="text-ink-muted">Intensity:</span>
+              <span className="text-ink font-medium">
                 {getAnomalyIntensityLabel(anomaly.intensity)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#8A8F98]">Impact:</span>
-              <span className="text-[#EF4444] font-medium">
+              <span className="text-ink-muted">Impact:</span>
+              <span className="text-risk-4 font-medium">
                 {getImpactLabel(anomaly.impact)}
               </span>
             </div>

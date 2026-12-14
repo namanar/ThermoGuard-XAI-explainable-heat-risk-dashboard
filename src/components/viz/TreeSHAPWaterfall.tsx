@@ -58,9 +58,9 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
     const value = data.value;
     
     return (
-      <div className="bg-[#11131A] border border-[#222634] rounded-md px-3 py-2">
-        <p className="text-[13px] text-[#F7F8F8] mb-1">{formatFeature(data.feature)}</p>
-        <p className="text-[13px] font-mono tabular-nums text-[#F7F8F8]">
+      <div className="bg-surface border border-border rounded-md px-3 py-2">
+        <p className="text-[13px] text-ink mb-1">{formatFeature(data.feature)}</p>
+        <p className="text-[13px] font-mono tabular-nums text-ink">
           SHAP: {value >= 0 ? '+' : ''}{value.toFixed(2)}
         </p>
       </div>
@@ -68,18 +68,18 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
   };
   
   return (
-    <div className="bg-[#11131A] border border-[#222634] rounded-lg p-6 h-[400px] flex flex-col">
+    <div className="bg-surface border border-border rounded-lg p-6 h-[400px] flex flex-col">
       <div className="mb-4">
-        <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-[#F7F8F8] mb-2">
+        <h3 className="text-[18px] font-semibold tracking-[-0.2px] text-ink mb-2">
           TreeSHAP Waterfall Chart
         </h3>
-        <div className="flex items-center gap-4 text-[13px] font-mono tabular-nums text-[#D0D6E0]">
+        <div className="flex items-center gap-4 text-[13px] font-mono tabular-nums text-ink-muted">
           <span>Baseline E[f(X)] = {baseline.toFixed(2)}</span>
           <span>→</span>
           <span>Final f(x) = {finalPrediction.toFixed(3)}</span>
-          <span className="text-[#8A8F98]">(WBGT: {physics.WBGT.toFixed(2)})</span>
+          <span className="text-ink-muted">(WBGT: {physics.WBGT.toFixed(2)})</span>
           {additivityOK && (
-            <span className="text-[#10B981] text-[11px]">✓ Additivity OK</span>
+            <span className="text-risk-1 text-[11px]">✓ Additivity OK</span>
           )}
         </div>
       </div>
@@ -90,18 +90,18 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
           layout="vertical"
           margin={{ top: 5, right: 30, left: 120, bottom: 5 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#222634" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#24506A" />
           <XAxis 
             type="number"
-            stroke="#8A8F98"
-            tick={{ fill: '#D0D6E0', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}
+            stroke="#A9BDC8"
+            tick={{ fill: '#A9BDC8', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}
             tickFormatter={(value) => value.toFixed(1)}
           />
           <YAxis 
             type="category"
             dataKey="feature"
-            stroke="#8A8F98"
-            tick={{ fill: '#F7F8F8', fontFamily: 'Inter, system-ui', fontSize: 14 }}
+            stroke="#A9BDC8"
+            tick={{ fill: '#F5EEDD', fontFamily: 'Inter, system-ui', fontSize: 14 }}
             tickFormatter={formatFeature}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} />
@@ -109,9 +109,9 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
           {/* Baseline reference line */}
           <ReferenceLine
             x={0}
-            stroke="#8A8F98"
+            stroke="#A9BDC8"
             strokeDasharray="5 5"
-            label={{ value: 'Baseline', position: 'top', fill: '#8A8F98', fontSize: 11 }}
+            label={{ value: 'Baseline', position: 'top', fill: '#A9BDC8', fontSize: 11 }}
           />
           
           {/* Bars colored by contribution direction */}
@@ -119,7 +119,7 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
             {contributions.map((entry, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={(entry.value ?? 0) >= 0 ? '#EF4444' : '#0EA5E9'}
+                fill={(entry.value ?? 0) >= 0 ? '#EE7050' : '#84B3CE'}
               />
             ))}
           </Bar>
@@ -127,13 +127,13 @@ export function TreeSHAPWaterfall({ simulationData }: TreeSHAPWaterfallProps) {
       </ResponsiveContainer>
       
       {/* Legend */}
-      <div className="flex items-center justify-center gap-6 mt-4 text-[12px] text-[#D0D6E0]">
+      <div className="flex items-center justify-center gap-6 mt-4 text-[12px] text-ink-muted">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-[#EF4444] rounded-sm"></div>
+          <div className="w-3 h-3 bg-risk-4 rounded-sm"></div>
           <span>Risk Drivers (+)</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-[#0EA5E9] rounded-sm"></div>
+          <div className="w-3 h-3 bg-accent rounded-sm"></div>
           <span>Cooling Drivers (−)</span>
         </div>
       </div>

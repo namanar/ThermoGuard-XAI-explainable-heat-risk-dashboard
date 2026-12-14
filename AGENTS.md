@@ -2,9 +2,12 @@
 
 ## 1. Aesthetic & Design System Rules (Read @DESIGN.md first)
 - Visual Anchor: Industrial Scientific Telemetry (Linear dark mode meets NOAA/ECMWF Situation Room).
-- Surface Hierarchy: Void-black canvas (#090A0F), elevated slate panels (#11131A), crisp 1px hairline borders (#222634). No generic purple/blue AI gradients.
+- Surface Hierarchy: Dark navy canvas (#0B1C26), elevated panels (#102B3A), crisp 1px hairline borders (#24506A). No generic purple/blue AI gradients.
+- Color tokens (from colors.jpeg: Merino #F5EEDD, Rock Blue #84B3CE, Venice Blue #16587B):
+  - --canvas #0B1C26, --surface #102B3A, --surface-2 #14394D, --border #24506A
+  - --text #F5EEDD, --text-muted #A9BDC8, --accent #84B3CE, --accent-deep #16587B
+  - Tier colors: Normal #84B3CE, Caution #E6C873, Extreme Caution #EE9B47, Danger #EE7050, Extreme Danger #F2566A
 - Typography: Inter or Geist for UI; JetBrains Mono with tabular-nums for all equations, telemetry, and SHAP values.
-- 5-Tier WBGT Risk Palette: Tier 1 Safe (#10B981), Tier 2 Caution (#F59E0B), Tier 3 Extreme Caution (#F97316), Tier 4 Danger (#EF4444), Tier 5 Extreme Deadly Stagnation/Loo (#F43F5E).
 - Stack: Vite + React + TypeScript + Tailwind CSS + Lucide Icons + Recharts + @number-flow/react.
 
 ## 2. Core Interactive Modules to Build
