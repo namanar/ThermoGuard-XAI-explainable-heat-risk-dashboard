@@ -85,7 +85,7 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
             className="flex-1 h-2 bg-surface-2 rounded appearance-none cursor-pointer slider-thumb" />
           <input type="number" min={20} max={50} step={1} value={localT}
             onChange={(e) => handleT(parseFloat(e.target.value) || localT)}
-            className="w-16 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
+            className="w-20 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
         </div>
       </div>
 
@@ -103,7 +103,7 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
             className="flex-1 h-2 bg-surface-2 rounded appearance-none cursor-pointer slider-thumb" />
           <input type="number" min={5} max={100} step={5} value={localRH}
             onChange={(e) => handleRH(parseFloat(e.target.value) || localRH)}
-            className="w-16 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
+            className="w-20 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
         </div>
       </div>
 
@@ -121,7 +121,7 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
             className="flex-1 h-2 bg-surface-2 rounded appearance-none cursor-pointer slider-thumb" />
           <input type="number" min={0} max={10} step={0.5} value={localV}
             onChange={(e) => handleV(parseFloat(e.target.value) || localV)}
-            className="w-16 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
+            className="w-20 bg-surface-2 border border-hairline rounded px-2 py-1 text-[13px] font-mono text-ink" />
         </div>
       </div>
 
@@ -158,7 +158,7 @@ export function LivePredictor({ T, RH, v, onInputsChange, resetValues }: LivePre
         <div className="flex items-baseline justify-between">
           <span className="text-[14px] text-ink-muted">Alert probability</span>
           <span className="font-mono text-[16px] tabular-nums text-ink">
-            <NumberFlow value={prediction.prob} format={{ maximumFractionDigits: 3 }} />
+            <NumberFlow value={prediction.prob * 100} format={{ maximumFractionDigits: 1 }} />%
           </span>
         </div>
         <div className="flex items-baseline justify-between">

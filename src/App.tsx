@@ -19,7 +19,6 @@ function App() {
     inputs, 
     physics, 
     updateInputs, 
-    loadPreset, 
     selectCityEvent,
     cities,
     cityEvents,
@@ -44,20 +43,20 @@ function App() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <Header 
-        onPresetSelect={loadPreset}
         cities={cities}
         selectedCity={selectedCity}
         selectedEventIndex={selectedEventIndex}
         cityEvents={cityEvents}
         onCityEventSelect={selectCityEvent}
         artifact={artifact}
+        onCityPeakSelect={(city) => selectCityEvent(city, 0)}
       />
       <div className="container mx-auto px-6 pt-4">
         <button onClick={() => setLoaderOpen(true)} className="px-3 py-1.5 bg-canvas border border-hairline rounded-md text-[13px] text-ink-muted hover:text-ink">
           Load artifacts
         </button>
       </div>
-      <ArtifactLoaderModal open={loaderOpen} onClose={() => setLoaderOpen(false)} onLoad={simulationData.loadArtifacts} />
+      <ArtifactLoaderModal open={loaderOpen} onClose={() => setLoaderOpen(false)} onLoad={simulationData.loadArtifacts} onReset={simulationData.resetToBundled} />
       
       <main className="container mx-auto px-6 py-8 space-y-6">
         {/* Top Row: Live Predictor + KPI Panel */}
@@ -69,14 +68,30 @@ function App() {
             onInputsChange={(t, rh, v) => updateInputs({ T: t, RH: rh, v })}
             resetValues={resetValues}
           />
-          <KPIPanel 
-            score={simulationData.score} 
-            riskTier={physics.riskTier}
-            mode={mode}
-            riskTierLabel={riskTierLabel}
-            riskTierAbsolute={riskTierAbsolute}
-            policyDirective={policyDirective}
-          />
+          <div className="space-y-4">
+            <KPIPanel 
+              score={simulationData.score} 
+              riskTier={physics.riskTier}
+              mode={mode}
+              riskTierLabel={riskTierLabel}
+              riskTierAbsolute={riskTierAbsolute}
+              policyDirective={policyDirective}
+            />
+            {mode === 'kaggle' && selectedEvent && (
+              <div className="bg-surface border border-border rounded-panel p-4">
+                <div className="text-[12px] text-ink-muted mb-1">Selected event (actual day)</div>
+                <div className="font-mono text-[20px] tabular-nums text-ink">
+                  {selectedEvent.shap_prediction?.toFixed(2) ?? '—'}
+                </div>
+                <div className="text-[12px] text-ink-muted">
+                  {selectedEvent.risk_tier_relative || selectedEvent.risk_tier} · actual day inputs incl. real yesterday/3-day values
+                </div>
+              </div>
+            )}
+            <div className="text-[11px] text-ink-muted italic">
+              Live lookup assumes yesterday and 3-day mean temperature equal today's, so it can differ slightly from the actual-day score.
+            </div>
+          </div>
         </div>
         
         {/* Middle Row: TreeSHAP Waterfall + 2D Coupling Heatmap */}

@@ -287,6 +287,7 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
   
   // Update individual input values
   const updateInputs = (updates: Partial<ThermalInputs>) => {
+    setMode('physics');
     setInputs(prev => ({
       ...prev,
       ...updates,
@@ -323,6 +324,16 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
     return [];
   };
 
+  const resetToBundled = (): string[] => {
+    const kv = validateKaggleArtifact(kaggleArtifactRaw);
+    const gv = validateGridPredictor(gridPredictorRaw);
+    const errors = [...kv.errors, ...gv.errors];
+    if (errors.length > 0) return errors;
+    if (kv.data) setKaggleArtifact(kv.data as unknown as KaggleArtifact);
+    if (gv.data) setGridPredictor(gv.data as unknown as GridPredictor);
+    return [];
+  };
+
   // Get events for selected city
   const cityEvents = kaggleArtifact.city_events?.[selectedCity] || [];
   
@@ -339,6 +350,7 @@ export function useThermalSimulation(initialInputs?: Partial<ThermalInputs>) {
     artifact: kaggleArtifact,
     gridPredictor,
     loadArtifacts,
+    resetToBundled,
     selectedEvent: output.selectedEvent,
   };
 }

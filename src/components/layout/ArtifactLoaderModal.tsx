@@ -1,8 +1,5 @@
 /**
  * Artifact Loader Modal
- *
- * Drag-and-drop (or file picker) for kaggle_artifact.json and grid_predictor.json.
- * Validates with src/engine/dataLoader.ts, shows readable errors, swaps data without reload.
  */
 
 import { useState, useCallback, useRef } from 'react';
@@ -12,12 +9,14 @@ interface ArtifactLoaderModalProps {
   open: boolean;
   onClose: () => void;
   onLoad: (kaggleRaw: unknown, gridRaw: unknown) => string[];
+  onReset: () => string[];
 }
 
-export function ArtifactLoaderModal({ open, onClose, onLoad }: ArtifactLoaderModalProps) {
+export function ArtifactLoaderModal({ open, onClose, onLoad, onReset }: ArtifactLoaderModalProps) {
   const [kaggleFile, setKaggleFile] = useState<File | null>(null);
   const [gridFile, setGridFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  const [success, setSuccess] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -28,6 +27,8 @@ export function ArtifactLoaderModal({ open, onClose, onLoad }: ArtifactLoaderMod
       if (f.name.includes('kaggle')) setKaggleFile(f);
       else if (f.name.includes('grid')) setGridFile(f);
     }
+    setSuccess(null);
+    setErrors([]);
   }, []);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -38,23 +39,47 @@ export function ArtifactLoaderModal({ open, onClose, onLoad }: ArtifactLoaderMod
 
   const handleLoad = useCallback(async () => {
     setErrors([]);
+    setSuccess(null);
     if (!kaggleFile || !gridFile) {
       setErrors(['Both kaggle_artifact.json and grid_predictor.json are required.']);
       return;
     }
+    const t0 = performance.now();
     try {
       const kaggleRaw = JSON.parse(await kaggleFile.text());
       const gridRaw = JSON.parse(await gridFile.text());
       const errs = onLoad(kaggleRaw, gridRaw);
+      const dt = (performance.now() - t0).toFixed(1);
       if (errs.length > 0) {
         setErrors(errs);
       } else {
-        onClose();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const k = kaggleRaw as any;
+        const cities = Array.isArray(k?.cities_loaded) ? k.cities_loaded.length : 0;
+        const events = cities * 2;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const g = gridRaw as any;
+        const gridPoints = Array.isArray(g?.score) ? g.score.length : 0;
+        setSuccess(`Loaded ${kaggleFile.name} + ${gridFile.name}: ${cities} cities, ${events} events, ${gridPoints} grid points in ${dt} ms.`);
+        setTimeout(() => onClose(), 1500);
       }
     } catch (e) {
       setErrors([`Failed to parse JSON: ${e instanceof Error ? e.message : String(e)}`]);
     }
   }, [kaggleFile, gridFile, onLoad, onClose]);
+
+  const handleReset = useCallback(() => {
+    setErrors([]);
+    setSuccess(null);
+    const errs = onReset();
+    if (errs.length > 0) setErrors(errs);
+    else {
+      setSuccess('Reset to bundled data.');
+      setKaggleFile(null);
+      setGridFile(null);
+      setTimeout(() => onClose(), 1000);
+    }
+  }, [onReset, onClose]);
 
   if (!open) return null;
 
@@ -74,7 +99,7 @@ export function ArtifactLoaderModal({ open, onClose, onLoad }: ArtifactLoaderMod
           onDrop={handleDrop}
           className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${dragging ? 'border-accent bg-accent/5' : 'border-hairline'}`}
         >
-          <p className="text-[13px] text-ink-muted mb-2">Drag and drop both JSON files here, or</p>
+          <p className="text-[13px] text-ink-muted mb-2">Drag and drop JSON files here, or</p>
           <button
             onClick={() => inputRef.current?.click()}
             className="px-3 py-1.5 bg-accent-deep text-ink rounded-md text-[13px] font-medium"
@@ -110,13 +135,24 @@ export function ArtifactLoaderModal({ open, onClose, onLoad }: ArtifactLoaderMod
           </div>
         )}
 
-        <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-3 py-1.5 bg-canvas border border-hairline rounded-md text-[13px] text-ink-muted">
-            Cancel
+        {success && (
+          <div className="bg-risk-1/10 border border-risk-1/40 rounded-md p-3">
+            <p className="text-[12px] text-risk-1">{success}</p>
+          </div>
+        )}
+
+        <div className="flex justify-between gap-2">
+          <button onClick={handleReset} className="px-3 py-1.5 bg-canvas border border-hairline rounded-md text-[13px] text-ink-muted">
+            Reset to bundled data
           </button>
-          <button onClick={handleLoad} className="px-3 py-1.5 bg-accent-deep text-ink rounded-md text-[13px] font-medium">
-            Load
-          </button>
+          <div className="flex gap-2">
+            <button onClick={onClose} className="px-3 py-1.5 bg-canvas border border-hairline rounded-md text-[13px] text-ink-muted">
+              Cancel
+            </button>
+            <button onClick={handleLoad} className="px-3 py-1.5 bg-accent-deep text-ink rounded-md text-[13px] font-medium">
+              Load
+            </button>
+          </div>
         </div>
       </div>
     </div>
